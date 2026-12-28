@@ -5,7 +5,37 @@
   const PREFIX = '<!--ewha-rich-text:v1-->';
   const TAGS = new Set(['DIV','P','SPAN','BR','B','STRONG','I','EM','U','UL','OL','LI','BLOCKQUOTE','FONT']);
   const DROP = new Set(['SCRIPT','STYLE','IFRAME','FRAME','OBJECT','EMBED','SVG','MATH','IMG','LINK','META','BASE','FORM','INPUT','TEXTAREA','BUTTON','VIDEO','AUDIO','SOURCE','PICTURE','CANVAS','NOSCRIPT','TEMPLATE']);
-  const FONTS = new Map([['pretendard','Pretendard'],['ehwa','EHWA'],['sans-serif','sans-serif'],['serif','serif'],['monospace','monospace']]);
+  const FONTS = new Map([['pretendard','Pretendard'],['ehwa','EHWA'],['sans-serif','sans-serif'],['serif','serif'],['monospace','monospace'],['paperlogy','Paperlogy'],['sbaggro','SBAggro'],['freesentation','Freesentation'],['nanumsquare','NanumSquare'],['nanum myeongjo','Nanum Myeongjo'],['nanum gothic','Nanum Gothic'],['nanumsquareround','NanumSquareRound'],['noto sans kr','Noto Sans KR'],['source han sans vf variable','Source Han Sans VF Variable']]);
+  const MEDIA_BUCKET = 'notice-media';
+  const MEDIA_PATTERN = /^notices\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpg|png|webp|gif|mp4|webm)$/;
+  function mediaType(path) {
+    const match = String(path || '').match(MEDIA_PATTERN);
+    return !match ? '' : ['mp4','webm'].includes(match[1]) ? 'video' : 'img';
+  }
+  function mediaElement(path, type, alt = '') {
+    if (mediaType(path) !== type) return null;
+    const node = document.createElement(type);
+    node.setAttribute('data-media-path', path);
+    if (type === 'img') {node.alt=String(alt || '공지 첨부 사진').slice(0,160);node.loading='lazy';node.decoding='async';}
+    else {node.controls=true;node.playsInline=true;node.preload='metadata';}
+    return node;
+  }
+  async function hydrateMedia(target, sign, origin) {
+    if (!sign) return;
+    await Promise.all(Array.from(target.querySelectorAll('img[data-media-path],video[data-media-path]')).map(async node => {
+      const path=node.getAttribute('data-media-path');
+      if (!mediaType(path) || node.hasAttribute('src') || node.dataset.mediaStatus==='loading') return;
+      node.dataset.mediaStatus='loading';
+      try {
+        const raw=await sign(path);
+        const url=new URL(raw);
+        if (url.protocol!=='https:' || url.origin!==origin || url.pathname!==`/storage/v1/object/sign/${MEDIA_BUCKET}/${path}`) throw Error('Invalid media URL');
+        if (target.contains(node)) {node.src=url.href;node.dataset.mediaStatus='ready';}
+      } catch (_) {
+        if (target.contains(node)) {node.dataset.mediaStatus='error';node.title='첨부 파일을 불러올 수 없습니다.';}
+      }
+    }));
+  }
   const BLOCKS = 'p,div,li,blockquote';
   const ZW = '\u200B';
   const px = (value, min, max) => {
@@ -59,6 +89,12 @@
       }
       if (node.nodeType !== Node.ELEMENT_NODE) return;
       const tag = node.tagName.toUpperCase();
+      // Only our own validated Storage object references are allowed; never retain arbitrary src, event handlers or external embeds.
+      if (tag === 'IMG' || tag === 'VIDEO') {
+        const media=mediaElement(node.getAttribute('data-media-path'),tag.toLowerCase(),node.getAttribute('alt'));
+        if (media) destination.append(media);
+        return;
+      }
       if (DROP.has(tag)) return;
       if (depth > 80) {destination.append(document.createTextNode(node.textContent || ''));return;}
       if (!TAGS.has(tag)) {
@@ -89,11 +125,11 @@
     const result = document.createElement('div');
     result.append(sanitize(editable.innerHTML));
     const text = result.textContent || '';
-    if (!text.trim()) return '';
+    if (!text.trim() && !result.querySelector('[data-media-path]')) return '';
     if (!result.children.length && !text.startsWith(PREFIX)) return text;
     return PREFIX + result.innerHTML;
   }
-  function editor(editable, toolbar) {
+  function editor(editable, toolbar, sign, origin) {
     let saved = null;
     const sel = () => window.getSelection();
     function inside(node) {return node === editable || !!node && editable.contains(node);}
@@ -217,6 +253,25 @@
       const input=document.getElementById(button.dataset.applyColor);if(input) applyColor(input);
     }));
     toolbar.querySelector('[data-clear-background]')?.addEventListener('click',()=>command('hiliteColor','transparent',{backgroundColor:'transparent'}));
+    function decorateMedia(node) {
+      const wrapper=document.createElement('span');
+      wrapper.className='editor-media';wrapper.contentEditable='false';
+      const remove=document.createElement('button');remove.type='button';remove.className='secondary media-remove';remove.textContent='첨부 제거';
+      remove.addEventListener('mousedown',event=>event.preventDefault());
+      remove.addEventListener('click',()=>{wrapper.remove();saved=null;editable.focus();editable.dispatchEvent(new Event('input',{bubbles:true}));});
+      node.replaceWith(wrapper);wrapper.append(node,remove);
+      return wrapper;
+    }
+    function insertMedia(path, type, alt) {
+      const node=mediaElement(path,type,alt);
+      if (!node) return;
+      const range=restore();range.collapse(false);
+      range.insertNode(node);const wrapper=decorateMedia(node);
+      const spacer=document.createTextNode(ZW);wrapper.after(spacer);
+      range.setStartAfter(spacer);range.collapse(true);setRange(range);
+      editable.dispatchEvent(new Event('input',{bubbles:true}));
+      hydrateMedia(editable,sign,origin);
+    }
     // Paste text only (drop active tags, images and external HTML before they enter the editor).
     editable.addEventListener('paste',event=>{
       event.preventDefault();
@@ -231,9 +286,10 @@
     });
     editable.addEventListener('drop',event=>event.preventDefault());
     return {
-      setValue(value) {saved=null;render(editable,value);toolbar.querySelectorAll('button[data-command]').forEach(b=>b.setAttribute('aria-pressed','false'));},
-      getValue() {return serialize(editable);}
+      setValue(value) {saved=null;render(editable,value);editable.querySelectorAll('[data-media-path]').forEach(decorateMedia);hydrateMedia(editable,sign,origin);toolbar.querySelectorAll('button[data-command]').forEach(b=>b.setAttribute('aria-pressed','false'));},
+      getValue() {return serialize(editable);},
+      insertMedia
     };
   }
-  window.EwhaRichText = Object.freeze({render,serialize,editor});
+  window.EwhaRichText = Object.freeze({render,serialize,editor,hydrateMedia,MEDIA_BUCKET});
 })();
