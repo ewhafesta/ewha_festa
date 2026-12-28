@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const PREFIX = '<!--ewha-rich-text:v1-->';
-  const TAGS = new Set(['DIV','P','SPAN','BR','B','STRONG','I','EM','U','UL','OL','LI','BLOCKQUOTE','FONT']);
+  const TAGS = new Set(['DIV','P','SPAN','BR','B','STRONG','I','EM','U','S','STRIKE','DEL','UL','OL','LI','BLOCKQUOTE','FONT']);
   const DROP = new Set(['SCRIPT','STYLE','IFRAME','FRAME','OBJECT','EMBED','SVG','MATH','IMG','LINK','META','BASE','FORM','INPUT','TEXTAREA','BUTTON','VIDEO','AUDIO','SOURCE','PICTURE','CANVAS','NOSCRIPT','TEMPLATE']);
   const FONTS = new Map([['pretendard','Pretendard'],['ehwa','EHWA'],['sans-serif','sans-serif'],['serif','serif'],['monospace','monospace'],['paperlogy','Paperlogy'],['sbaggro','SBAggro'],['freesentation','Freesentation'],['nanumsquare','NanumSquare'],['nanum myeongjo','Nanum Myeongjo'],['nanum gothic','Nanum Gothic'],['nanumsquareround','NanumSquareRound'],['noto sans kr','Noto Sans KR'],['source han sans vf variable','Source Han Sans VF Variable']]);
   const MEDIA_BUCKET = 'notice-media';
@@ -68,7 +68,7 @@
     const fw = /^(?:normal|bold|[1-9]00)$/.test(st.fontWeight) ? st.fontWeight : '';
     const fi = /^(?:normal|italic)$/.test(st.fontStyle) ? st.fontStyle : '';
     const decoration = st.textDecorationLine || st.textDecoration;
-    const td = decoration === 'none' ? 'none' : /(?:^|\s)underline(?:\s|$)/.test(decoration) ? 'underline' : '';
+    const td = decoration === 'none' ? 'none' : ['underline','line-through'].filter(value=>String(decoration).split(/\s+/).includes(value)).join(' ');
     const props = {fontFamily:face,fontSize:size,color:fg,backgroundColor:bg,letterSpacing:ls,lineHeight:lh,fontWeight:fw,fontStyle:fi,textDecorationLine:td};
     Object.entries(props).forEach(([k,v]) => {if(v) target.style[k] = v;});
     if (!size && source.tagName === 'FONT') {
