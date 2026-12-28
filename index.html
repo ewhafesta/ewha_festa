@@ -63,6 +63,8 @@ footer{padding:24px 20px 48px}
 </main>
 <footer><div class="badge circle" aria-hidden="true"></div><p>해방이화 축제준비위원회</p></footer>
 <script>
+const SUPABASE_URL="https://rmjwvfbhtesmhgmsgzeg.supabase.co";
+const SUPABASE_KEY="sb_publishable_WlwaAq0GdR9GWz21lwTMJw_2u8bWki9";
 /* ===== 여기만 고치면 사이트가 업데이트됩니다 ===== */
 const festivals=[
  {name:"개화제",month:"3월",date:"2027년 일정 공지 예정"},
@@ -70,7 +72,7 @@ const festivals=[
  {name:"잔향제",month:"9월",date:"2027년 일정 공지 예정"}
 ];
 /* 분류: 축제, 팝업, 온라인 이벤트, 단관, 공동구매. 날짜는 "2027-01-15" 형식 */
-const posts=[
+let posts=[
  {type:"축제",date:"",title:"[예시] 개화제 부스 모집 안내",body:"모집 대상, 기간, 신청 방법을 적어 주세요.",link:""},
  {type:"팝업",date:"",title:"[예시] 프로모션 팝업 홍보",body:"장소, 운영 시간, 혜택을 적어 주세요.",link:""},
  {type:"온라인 이벤트",date:"",title:"[예시] SNS 참여 이벤트",body:"참여 방법, 마감일, 당첨 발표일을 적어 주세요.",link:""},
@@ -96,6 +98,25 @@ function render(){
  b.onclick=()=>{current=t;[...$("filters").children].forEach(x=>x.setAttribute("aria-pressed",x===b));render()};
 });
 render();
+// 공개 공지 테이블 posts의 type, date, title, body, link 열을 읽습니다.
+async function loadPosts(){
+ try{
+  const response=await fetch(SUPABASE_URL+"/rest/v1/posts?select=type,date,title,body,link",{headers:{apikey:SUPABASE_KEY}});
+  if(!response.ok)throw new Error("HTTP "+response.status);
+  const rows=await response.json();
+  if(!Array.isArray(rows))throw new Error("Invalid response");
+  posts=rows.map(p=>({type:String(p.type??""),date:String(p.date??""),title:String(p.title??""),body:String(p.body??""),link:safeLink(p.link)}));
+  render();
+ }catch(error){
+  console.warn("Supabase posts could not be loaded",error);
+  const notice=el("p","온라인 공지를 불러오지 못해 예시를 표시합니다.",$ ("posts"));
+  notice.setAttribute("role","status");
+ }
+}
+function safeLink(value){
+ try{const url=new URL(String(value));return ["https:","http:"].includes(url.protocol)?url.href:""}catch{return ""}
+}
+loadPosts();
 let turn=0;$("spin").onclick=e=>{turn+=360;e.currentTarget.style.transform=`rotate(${turn}deg)`};
 channels.forEach(c=>{const s=el(c.url?"a":"span",c.url?c.name:c.name+" (준비 중)",$("channels"));if(c.url)s.href=c.url;$("channels").append(" \u00a0 ")});
 </script>
