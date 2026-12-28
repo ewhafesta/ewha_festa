@@ -104,7 +104,7 @@ function render(){
  const box=$("posts");box.textContent="";
  const list=posts.filter(p=>current==="전체"||p.type===current).sort((a,b)=>b.date.localeCompare(a.date));
  if(!list.length)el("p","아직 올라온 소식이 없어요.",box);
- list.forEach(p=>{const a=el("article","",box);el("small",p.type+(p.date?", "+p.date:""),a);el("h3",p.title,a);const body=el("div","",a);body.className="rich-body";if(window.EwhaRichText){EwhaRichText.render(body,p.body);EwhaRichText.hydrateMedia(body,signPublicMedia,SUPABASE_URL)}else body.textContent=p.body;if(p.link)el("a","자세히 보기",a).href=p.link});
+ list.forEach(p=>{const a=el("article","",box);el("small",p.type+(p.date?", "+p.date:""),a);el("h3",p.title,a);const body=el("div","",a);body.className="rich-body";if(window.EwhaRichText){EwhaRichText.render(body,p.body);EwhaRichText.hydrateMedia(body,signPublicMedia,SUPABASE_URL)}else body.textContent=p.body;if(p.link)el("a",safeLinkLabel(p.link_label),a).href=p.link});
 }
 ["전체","축제","팝업","온라인 이벤트","단관","공동구매"].forEach(t=>{
  const b=el("button",t,$("filters"));b.setAttribute("aria-pressed",t===current);
@@ -114,11 +114,11 @@ render();
 // 공개 공지 테이블 posts의 type, date, title, body, link 열을 읽습니다.
 async function loadPosts(){
  try{
-  const response=await fetch(SUPABASE_URL+"/rest/v1/posts?select=type,date,title,body,link&published=eq.true",{headers:{apikey:SUPABASE_KEY}});
+  const response=await fetch(SUPABASE_URL+"/rest/v1/posts?select=type,date,title,body,link,link_label&published=eq.true",{headers:{apikey:SUPABASE_KEY}});
   if(!response.ok)throw new Error("HTTP "+response.status);
   const rows=await response.json();
   if(!Array.isArray(rows))throw new Error("Invalid response");
-  posts=rows.map(p=>({type:String(p.type??""),date:String(p.date??""),title:String(p.title??""),body:String(p.body??""),link:safeLink(p.link)}));
+  posts=rows.map(p=>({type:String(p.type??""),date:String(p.date??""),title:String(p.title??""),body:String(p.body??""),link:safeLink(p.link),link_label:safeLinkLabel(p.link_label)}));
   render();
  }catch(error){
   console.warn("Supabase posts could not be loaded",error);
@@ -126,6 +126,7 @@ async function loadPosts(){
   notice.setAttribute("role","status");
  }
 }
+function safeLinkLabel(value){return ["자세히 보기","바로가기","신청하기","구매하기"].includes(value)?value:"자세히 보기"}
 function safeLink(value){
  try{const url=new URL(String(value));return ["https:","http:"].includes(url.protocol)?url.href:""}catch{return ""}
 }
