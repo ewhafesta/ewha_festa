@@ -99,3 +99,16 @@
 @media(max-width:760px){.break-game .game-selector{grid-template-columns:repeat(3,minmax(0,1fr))}.break-game .game-choice{align-items:flex-start;flex-direction:column;gap:3px;min-height:44px}.break-game .game-choice-meta{font-size:.68rem}.break-game .game-choice-name{font-size:.76rem}}
 @media(max-width:390px){.break-game .game-selector{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){.break-game .game-fist{animation:none!important}.break-game .game-target.is-hit .game-fist{opacity:.9;transform:translate(-50%,-50%) scale(.9)}}
+
+/* Clear mascot: button is separate from the shared building counter. */
+.break-game .game-magic-button{position:relative;isolation:isolate;display:grid;place-items:center;padding:0;border:0;background:transparent;cursor:pointer;touch-action:manipulation;border-radius:20px;max-width:100%;-webkit-tap-highlight-color:transparent}
+.break-game .game-magic-button:focus-visible{outline:2px dashed #216244;outline-offset:5px}
+.break-game .game-magic-button.is-magical .game-mascot{animation:game-magic-hop .8s cubic-bezier(.18,.8,.23,1) both}
+.break-game .game-magic-stars{position:absolute;inset:0;pointer-events:none;z-index:2}
+.break-game .game-magic-star{position:absolute;left:50%;top:45%;font:bold 25px/1 Arial,sans-serif;color:#f0a846;text-shadow:0 0 6px #fff,0 0 14px #ffe9a1;opacity:0;transform:translate(-50%,-50%)}
+.break-game .game-magic-star:nth-child(3n+1){color:#f4a9c2}
+.break-game .game-magic-star:nth-child(3n+2){color:#72ba9d}
+.break-game .game-magic-button.is-magical .game-magic-star{animation:game-magic-star .8s ease-out var(--delay) both}
+@keyframes game-magic-hop{0%,100%{transform:scale(1) rotate(0)}28%{transform:translateY(-11px) scale(1.08) rotate(-7deg)}60%{transform:translateY(-4px) scale(1.03) rotate(5deg)}}
+@keyframes game-magic-star{0%{opacity:0;transform:translate(-50%,-50%) rotate(var(--angle)) translateX(10px) scale(.2)}30%{opacity:1}80%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) rotate(var(--angle)) translateX(var(--distance)) rotate(60deg) scale(.7)}}
+@media(prefers-reduced-motion:reduce){.break-game .game-magic-button.is-magical .game-mascot{animation:none!important}.break-game .game-magic-button.is-magical .game-magic-star{animation:none;opacity:.9;transform:translate(-50%,-50%) rotate(var(--angle)) translateX(var(--distance))}}

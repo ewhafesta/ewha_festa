@@ -35,7 +35,7 @@ async function loadFaq(manual=false){if(faqBusy)return;faqBusy=true;refresh.disa
   if(stamp!==lastFaq){lastFaq=stamp;renderFaq(rows);}faqStatus.textContent=rows.length?(manual?'최신 FAQ를 확인했습니다.':''):'아직 등록된 질문이 없습니다.';
  }catch{faqStatus.textContent='FAQ를 불러오지 못했습니다. 다시 시도해 주세요.';}finally{faqBusy=false;refresh.disabled=false;}}
 refresh.onclick=()=>loadFaq(true);loadFaq();setInterval(()=>{if(!document.hidden)loadFaq();},45000);
-const cssLink=el('link');cssLink.rel='stylesheet';cssLink.href='./campus-game.css?v=4';document.head.append(cssLink);
+const cssLink=el('link');cssLink.rel='stylesheet';cssLink.href='./campus-game.css?v=5';document.head.append(cssLink);
 const game=el('section','break-game');game.id='campus-game';game.setAttribute('aria-labelledby','game-title');game.setAttribute('data-i18n-skip','');
 const gameTitle=el('h2','','쉬어가는 코너 · 학교 부수기');gameTitle.id='game-title';
 const card=el('div','game-card'),top=el('div','game-top'),stats=el('div','game-stats'),active=el('span'),hitsLabel=el('span');stats.append(active,hitsLabel);
@@ -65,7 +65,11 @@ const flash=el('span','game-click-flash'),dust=el('img','game-dust'),collapseCal
 const stageUI=el('div','game-stage-ui'),progress=el('progress','game-progress');progress.max=1;progress.value=0;
 const progressLabel=el('div','game-progress-label'),counter=el('span'),damageLabel=el('span','game-damage-label');progressLabel.append(counter,damageLabel);
 const punch=el('button','game-punch-control');punch.type='button';punch.disabled=true;const punchIcon=el('img');punchIcon.src='./campus-comic-fist.webp';punchIcon.alt='';const punchText=el('span');punch.append(punchIcon,punchText);stageUI.append(progress,progressLabel,punch);
-const clear=el('div','game-clear');clear.hidden=true;const celebration=el('div','game-celebration'),clearedTitle=el('span','game-cleared-title','CLEAR!'),speech=el('div','game-speech'),mascot=el('img','game-mascot');mascot.src='./campus-hwaryeong-heart.webp';mascot.alt='화령이';celebration.append(clearedTitle,speech,mascot);clear.append(celebration);
+const clear=el('div','game-clear');clear.hidden=true;const celebration=el('div','game-celebration'),clearedTitle=el('span','game-cleared-title','CLEAR!'),speech=el('div','game-speech'),mascot=el('img','game-mascot');mascot.src='./campus-hwaryeong-heart.webp';mascot.alt='화령이';mascot.draggable=false;
+const magicButton=el('button','game-magic-button'),magicStars=el('span','game-magic-stars');
+magicButton.type='button';magicStars.setAttribute('aria-hidden','true');
+for(let i=0;i<12;i++){const star=el('span','game-magic-star',i%3===0?'✦':i%3===1?'✧':'✶');star.style.setProperty('--angle',i*30+'deg');star.style.setProperty('--distance',(i%3===0?105:75)+'px');star.style.setProperty('--delay',(i%4)*45+'ms');magicStars.append(star);}
+magicButton.append(mascot,magicStars);celebration.append(clearedTitle,speech,magicButton);clear.append(celebration);
 const instruction=el('p','game-instruction'),status=el('p','game-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
 card.append(top,testLabel,overall,chooseRow,selector,level,target,stageUI,clear,instruction,status);game.append(gameTitle,card);contact.before(game);
 // Names remain aligned to server building IDs 1–14; goals now come exclusively from the server.
@@ -107,6 +111,7 @@ const L={
  queue:['저장 중입니다. 잠시 기다려 주세요.','Saving your clicks…','正在保存点击…','クリックを保存中です。'],
  offline:['연결을 확인하고 있어요. 다시 시도해 주세요.','Checking the connection. Please try again.','请检查网络连接后重试。','接続を確認しています。再試行してください。'],
  failed:['클릭을 저장하지 못했습니다. 다시 시도해 주세요.','Could not save the click. Please try again.','点击保存失败，请重试。','クリックを保存できませんでした。再試行してください。'],
+ magic:['화령이를 눌러 마법 효과를 만나 보세요','Tap Hwaryeong for a magical sparkle','点击花灵触发魔法闪光','ファリョンに触れて魔法をかけよう'],
  mascot:['공부에서 해방된 화령이','Hwaryeong celebrating semester freedom','庆祝结课的花灵','勉強から解放されたファリョン']
 };
 function langIndex(){return Math.max(0,locales.indexOf(document.documentElement.lang));}
@@ -124,7 +129,28 @@ function statusText(k=''){statusKey=k;status.textContent=k?tr(k):'';}
 function soundLabel(){sound.textContent=tr(soundOn?'soundOn':'soundOff');sound.setAttribute('aria-pressed',String(soundOn));}
 sound.onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('ewha-game-sound',soundOn?'on':'off');}catch{}soundLabel();};
 function popSound(){if(!soundOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=audio||new AC();if(audio.state==='suspended')audio.resume().catch(()=>{});const t=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();osc.type='triangle';osc.frequency.setValueAtTime(240,t);osc.frequency.exponentialRampToValueAtTime(95,t+.09);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.04,t+.009);gain.gain.exponentialRampToValueAtTime(.0001,t+.13);osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.14);osc.onended=()=>{osc.disconnect();gain.disconnect();};}catch{}}
-function staticLabels(){gameTitle.textContent=tr('title');instruction.textContent=tr('instruction');chooseTitle.textContent=tr('choose');selector.setAttribute('aria-label',tr('choose'));punchText.textContent=tr('punch');punch.setAttribute('aria-label',tr('punch'));finaleButton.textContent=tr('finale');progress.setAttribute('aria-label',tr('progress'));overallProgress.setAttribute('aria-label',tr('overall'));flash.textContent=tr('hit');collapseCallout.textContent=tr('collapse');mascot.alt=tr('mascot');testLabel.textContent=tr('test');soundLabel();statusText(statusKey);}
+// Glassy, short, original sparkle cue using the game's existing Web Audio context.
+let magicTimer=0,magicUntil=0;
+function magicSound(){
+ if(!soundOn)return;
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  audio=audio||new AC();if(audio.state==='suspended')audio.resume().catch(()=>{});
+  const t=audio.currentTime;if(t<magicUntil)return;magicUntil=t+.9;
+  const master=audio.createGain();master.gain.value=.23;master.connect(audio.destination);
+  const pitches=[1046.5,1318.51,1567.98,2093,2637.02,3135.96,4186];
+  pitches.forEach((hz,i)=>{
+   const at=t+i*.06,end=at+.42+i*.021,g=audio.createGain();
+   g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(.11/(1+i*.24),at+.014);
+   g.gain.exponentialRampToValueAtTime(.0001,end);g.connect(master);
+   for(const [ratio,volume] of [[1,1],[2.47,.19]]){
+    const o=audio.createOscillator(),part=audio.createGain();o.type='sine';o.frequency.value=hz*ratio;part.gain.value=volume;o.connect(part);part.connect(g);o.start(at);o.stop(end+.01);o.onended=()=>{o.disconnect();part.disconnect();if(ratio===1){g.disconnect();if(i===pitches.length-1)master.disconnect();}};
+   }
+  });
+ }catch{}
+}
+magicButton.onclick=()=>{magicSound();clearTimeout(magicTimer);magicButton.classList.remove('is-magical');void magicButton.offsetWidth;magicButton.classList.add('is-magical');magicTimer=setTimeout(()=>magicButton.classList.remove('is-magical'),1100);};
+function staticLabels(){gameTitle.textContent=tr('title');instruction.textContent=tr('instruction');chooseTitle.textContent=tr('choose');selector.setAttribute('aria-label',tr('choose'));punchText.textContent=tr('punch');punch.setAttribute('aria-label',tr('punch'));finaleButton.textContent=tr('finale');progress.setAttribute('aria-label',tr('progress'));overallProgress.setAttribute('aria-label',tr('overall'));flash.textContent=tr('hit');collapseCallout.textContent=tr('collapse');mascot.alt=tr('mascot');magicButton.setAttribute('aria-label',tr('magic'));magicButton.title=tr('magic');testLabel.textContent=tr('test');soundLabel();statusText(statusKey);}
 function damageArt(ratio){for(const {p,start,end} of paths){const v=Math.max(0,Math.min(1,(ratio-start)/(end-start)));p.style.strokeDashoffset=100*(1-v);p.style.opacity=v>0?'1':'0';}
  target.dataset.damage=ratio>=.86?'4':ratio>=.62?'3':ratio>=.35?'2':ratio>=.035?'1':'0';}
 function cancelTransition(){clearTimeout(transitionTimer);transition=null;target.classList.remove('is-collapsing');}
