@@ -1,10 +1,33 @@
-/* Public notice board: only published rows; title-only list and individual detail. */
+/* Public notice board: only published rows; title, registration date and individual detail. */
 (function(){
   "use strict";
   const SUPABASE_URL = "https://rmjwvfbhtesmhgmsgzeg.supabase.co";
   const SUPABASE_KEY = "sb_publishable_WlwaAq0GdR9GWz21lwTMJw_2u8bWki9";
   const $ = id=>document.getElementById(id);
   const categories = ["전체",...EwhaCategories.values];
+  const NEW_WINDOW_MS=7*24*60*60*1000;
+  const koreanDate = new Intl.DateTimeFormat("en-CA",{
+    timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"
+  });
+  function registeredTime(post){
+    return typeof post.created_at==="string"&&post.created_at ? Date.parse(post.created_at) : NaN;
+  }
+  function isRecent(post,now=Date.now()){
+    const stamp=registeredTime(post),age=now-stamp;
+    return Number.isFinite(stamp)&&age>=0&&age<NEW_WINDOW_MS;
+  }
+  function displayedDate(post){
+    const stamp=registeredTime(post);
+    if(Number.isFinite(stamp)){
+      const parts=Object.fromEntries(koreanDate.formatToParts(new Date(stamp)).map(p=>[p.type,p.value]));
+      return {text:[parts.year,parts.month,parts.day].join("."),dateTime:post.created_at,label:"등록일",legacy:false};
+    }
+    // Existing notices predate created_at. Never invent a historical creation timestamp.
+    if(/^\d{4}-\d{2}-\d{2}$/.test(String(post.date??""))){
+      return {text:post.date.replace(/-/g,"."),dateTime:post.date,label:"입력일",legacy:true};
+    }
+    return {text:"미기록",dateTime:null,label:"등록일",legacy:true};
+  }
   const validCategory = category=>categories.includes(category)?category:"전체";
   const currentCategory = ()=>validCategory(new URLSearchParams(location.search).get("category"));
   const validPostId = value=>/^[1-9][0-9]{0,18}$/.test(String(value??""));
@@ -47,11 +70,28 @@
       const list=posts.filter(post=>current==="전체"||EwhaCategories.forPost(post)===current);
       if(!list.length){el("p","아직 올라온 소식이 없어요.",box);return;}
       const items=el("ul",null,box,"notice-list");
-      list.forEach(post=>{
+      list.forEach((post,index)=>{
         const li=el("li",null,items);
         const link=el("a",null,li,"notice-list-link");
         link.href=detailHref(post.id,current);
+        const marker=el("span",null,link,"notice-list-marker");
+        if(isRecent(post)){
+          const badge=el("span","NEW",marker,"notice-new-badge");
+          badge.setAttribute("aria-label","최근 7일 이내 등록");
+        }else if(index===0){
+          el("span","최신",marker,"notice-new-badge notice-latest-badge");
+        }else{
+          const dot=el("span",null,marker,"notice-old-dot");
+          dot.setAttribute("aria-hidden","true");
+        }
         el("span",post.title,link,"notice-list-title");
+        const date=displayedDate(post);
+        const dateBox=el("span",null,link,"notice-list-date"+(date.legacy?" notice-date-legacy":""));
+        if(date.legacy)el("span",date.label,dateBox,"notice-date-label");
+        const dateValue=el(date.dateTime?"time":"span",date.text,dateBox);
+        if(date.dateTime)dateValue.dateTime=date.dateTime;
+        dateBox.title=date.legacy?"기존 글은 실제 등록일이 기록되지 않아 입력 날짜를 표시합니다.":"등록일 (한국 표준시)";
+        dateBox.setAttribute("aria-label",date.label+" "+date.text);
         const arrow=el("span",null,link,"notice-list-arrow");
         arrow.setAttribute("aria-hidden","true");
       });
@@ -74,8 +114,8 @@
     try{
       // posts.id is an ALWAYS-generated increasing PostgreSQL identity.
       // Sort in the database by the insertion sequence, not the editable display date.
-      const rows=await queryPosts({select:"id,type,title",order:"id.desc"});
-      posts=rows.filter(post=>validPostId(post.id)).map(post=>({id:String(post.id),type:String(post.type??""),title:String(post.title??"제목 없음")}));
+      const rows=await queryPosts({select:"id,type,title,date,created_at",order:"id.desc"});
+      posts=rows.filter(post=>validPostId(post.id)).map(post=>({id:String(post.id),type:String(post.type??""),title:String(post.title??"제목 없음"),date:post.date,created_at:post.created_at}));
       state="ready";
     }catch(error){console.warn("Unable to load public notices",error);state="error";}
     render();
