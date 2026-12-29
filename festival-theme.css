@@ -270,3 +270,23 @@ footer{max-width:1130px;margin:24px auto 0;text-align:center;color:#667976;font-
   .notice-detail-card,.notice-status{border-radius:5px}
   .page-button{min-width:30px;min-height:34px;padding:5px 8px;font-size:12px}
 }
+
+
+/* The original committee emblem stands alone, enlarged and centered.
+   Its full rotational envelope remains clear of the navigation. */
+.header-inner{
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  padding:14px 20px 10px;
+}
+.brand-group{justify-content:center;flex:0 0 auto;min-height:120px;padding:9px}
+.logo{width:102px;flex-basis:102px;min-width:102px;touch-action:manipulation}
+.hero-nav{justify-content:center}
+@media(max-width:640px){
+  .header-inner{align-items:center;padding:10px 12px 6px;gap:4px}
+  .brand-group{min-height:108px;padding:9px}
+  .logo{width:90px;flex-basis:90px;min-width:90px}
+  .hero-nav{gap:2px 3px}
+}
