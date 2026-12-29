@@ -5,6 +5,7 @@ const key = Deno.env.get("RESEND_API_KEY");
 const from = Deno.env.get("NOTIFY_FROM");
 const admin = Deno.env.get("NOTIFY_ADMIN_EMAIL");
 const ready = Boolean(key && from && admin);
+const guestReady = ready && !from?.toLowerCase().includes("onboarding@resend.dev");
 const origin = "https://ewhafesta.github.io";
 const headers = {"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json","Cache-Control":"no-store"};
 const reply = (body: unknown, status=200) => new Response(JSON.stringify(body),{status,headers});
@@ -27,14 +28,16 @@ Deno.serve(async req=>{
  try {
   const raw=await req.text(); if(raw.length>2048) return reply({error:"size"},413);
   const b=JSON.parse(raw);
-  if(b.action==="status") return reply({ready});
+  if(b.action==="status") return reply({ready:guestReady,adminReady:ready});
   if(!ready) return reply({ready:false});
+  if(b.action==="register" && !guestReady) return reply({ready:false});
   if(b.action==="register" && typeof b.code==="string" && /^[0-9a-f]{64}$/.test(b.code)) {
    const {data:id,error}=await service.rpc("festival_inquiry_mail_register",{p_code:b.code,p_email:typeof b.email==="string"?b.email:null,p_consent:b.consent===true});
    if(error || !id) return reply({error:"invalid"},400);
    await deliver(id,"guest"); return reply({ready:true,registered:true});
   }
   if(b.action==="wake" && typeof b.id==="string" && uuid.test(b.id) && ["admin","guest"].includes(b.kind)) {
+   if(b.kind==="guest" && !guestReady) return reply({ready:false});
    await deliver(b.id,b.kind); return reply({ready:true});
   }
   return reply({error:"invalid"},400);
