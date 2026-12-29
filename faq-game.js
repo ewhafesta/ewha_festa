@@ -12,10 +12,13 @@ const heading=el('div','faq-heading'),h=el('h2','','FAQ');h.id='faq-title';
 const refresh=el('button','faq-refresh','↻ FAQ 새로고침');refresh.type='button';heading.append(h,refresh);
 const faqStatus=el('p','faq-status','질문을 불러오고 있어요.');faqStatus.setAttribute('role','status');
 const list=el('div','faq-list');faq.append(heading,faqStatus,list);news.after(faq);
-let lastFaq='',faqBusy=false,mediaClient;
+let lastFaq='',faqBusy=false,mediaClient,faqPage=0,faqRows=[];
+function makePager(host,render){const nav=el('nav','list-pager');nav.setAttribute('aria-label','페이지 선택');host.append(nav);return function update(page,total){nav.replaceChildren();nav.hidden=total<=1;if(total<=1)return;for(let i=0;i<total;i++){const b=el('button','',''+(i+1));b.type='button';b.setAttribute('aria-label',(i+1)+'페이지');if(i===page)b.setAttribute('aria-current','page');b.onclick=()=>render(i);nav.append(b);}};}
+const updateFaqPager=makePager(faq,i=>{faqPage=i;renderFaq(faqRows);faq.scrollIntoView({block:'start'});});
+const pagerStyle=document.createElement('style');pagerStyle.textContent='.list-pager{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}.list-pager[hidden]{display:none}.list-pager button{font:inherit;border:1px solid #85a99a;background:#f5fff7;color:#174f40;border-radius:20px;padding:6px 13px;cursor:pointer}.list-pager button[aria-current=page]{background:#247657;color:white}';document.head.append(pagerStyle);
 function media(){if(!mediaClient&&window.supabase)mediaClient=window.supabase.createClient(URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});return mediaClient;}
 async function sign(path){const db=media();if(!db)throw Error('Media unavailable');const {data,error}=await db.storage.from(EwhaRichText.MEDIA_BUCKET).createSignedUrl(path,900);if(error)throw error;return data.signedUrl;}
-function renderFaq(rows){const open=new Set([...list.querySelectorAll('details[open]')].map(d=>d.dataset.id));list.replaceChildren();
+function renderFaq(all){faqRows=all;const pinned=all.filter(r=>r.is_pinned),regular=all.filter(r=>!r.is_pinned),pages=Math.max(1,Math.ceil(regular.length/5));faqPage=Math.min(faqPage,pages-1);const rows=[...pinned,...regular.slice(faqPage*5,faqPage*5+5)];updateFaqPager(faqPage,pages);const open=new Set([...list.querySelectorAll('details[open]')].map(d=>d.dataset.id));list.replaceChildren();
  for(const row of rows){const item=el('details','faq-item');item.dataset.id=String(row.id);item.open=open.has(item.dataset.id);
   const summary=el('summary');summary.append(el('span','faq-q','Q'),el('span','faq-question-text',row.title));
   const answer=el('div','faq-answer');const rich=el('div','rich-body');answer.append(rich);
@@ -27,7 +30,7 @@ function renderFaq(rows){const open=new Set([...list.querySelectorAll('details[o
  }
 }
 async function loadFaq(manual=false){if(faqBusy)return;faqBusy=true;refresh.disabled=true;
- try{const q=new URLSearchParams({select:'id,title,body,link,link_label,extra_links',published:'eq.true',order:'is_pinned.desc,id.desc'});
+ try{const q=new URLSearchParams({select:'id,title,body,link,link_label,extra_links,is_pinned',published:'eq.true',order:'is_pinned.desc,id.desc'});
   const r=await fetch(URL+'/rest/v1/festival_faqs?'+q,{headers:{apikey:KEY},cache:'no-store'});if(!r.ok)throw Error('FAQ unavailable');const rows=await r.json(),stamp=JSON.stringify(rows);
   if(stamp!==lastFaq){lastFaq=stamp;renderFaq(rows);}faqStatus.textContent=rows.length?(manual?'최신 FAQ를 확인했습니다.':''):'아직 등록된 질문이 없습니다.';
  }catch{faqStatus.textContent='FAQ를 불러오지 못했습니다. 다시 시도해 주세요.';}finally{faqBusy=false;refresh.disabled=false;}}
