@@ -19,6 +19,7 @@ create table public.festival_inquiry_mail_jobs (
 alter table public.festival_inquiry_contacts enable row level security;
 alter table public.festival_inquiry_mail_jobs enable row level security;
 revoke all on public.festival_inquiry_contacts,public.festival_inquiry_mail_jobs from public,anon,authenticated;
+grant select on public.festival_inquiry_mail_jobs to service_role;
 create function public.festival_inquiry_mail_events() returns trigger language plpgsql security definer set search_path='' as $$
 begin
  if tg_op='INSERT' then
