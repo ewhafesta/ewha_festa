@@ -21,13 +21,13 @@ button:focus-visible,a:focus-visible,[tabindex="0"]:focus-visible{outline:3px so
 .hero-nav{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
 .hero-nav a{display:flex;align-items:center;min-height:38px;border-radius:6px;padding:7px 12px;font-weight:600;font-size:13px;letter-spacing:-.02em;text-decoration:none;white-space:nowrap;transition:background .16s,color .16s;color:var(--deep)}
 .hero-nav a:hover{background:#e5eddf;color:var(--brand)}
-/* Cinematic, hand-painted art is the hero rather than a stock gradient. */
-.hero{isolation:isolate;position:relative;overflow:hidden;max-width:1130px;margin:20px auto 0;min-height:390px;display:flex;align-items:center;border:1px solid #17483e;border-radius:13px;box-shadow:4px 5px 0 #1c4b3c; background-color:#123f47;background-image:linear-gradient(90deg,#0a382ffe 0%,#0c3b35c7 22%,#113c3b66 43%,transparent 65%),url("./festival-comic-hero.webp");background-size:cover;background-position:center,center 52%}
-.hero-content{position:relative;z-index:1;padding:36px 40px 40px 5.5%;max-width:58%;color:var(--cream)}
-.hero h1{font-family:"EHWA",var(--heading);font-weight:400;font-size:clamp(2rem,3.65vw,2.9rem);line-height:1.27;letter-spacing:-.015em;color:var(--cream);text-shadow:0 2px 8px #143c3880}
-.hero-content p{color:#f5f0d8;font-size:15px;font-weight:450;line-height:1.65;margin:14px 0 25px;max-width:320px}
-.hero-cta{display:inline-flex;gap:10px;align-items:center;justify-content:center;min-height:42px;padding:9px 15px;background:var(--gold);border:1px solid #f8dc80;border-radius:7px;color:#214239;font-size:13.5px;font-weight:750;text-decoration:none;box-shadow:2px 2px 0 #1b3c2b;transition:transform .15s,background .15s}
-.hero-cta:hover{transform:translate(-1px,-2px);background:#ffdf84}
+/* A romantic, paper-textured manga panel with calm space for live text. */
+.hero{isolation:isolate;position:relative;overflow:hidden;max-width:1130px;margin:20px auto 0;min-height:390px;display:flex;align-items:center;border:1px solid #3f6456;border-radius:13px;box-shadow:4px 5px 0 #355848; background-color:#dce9de;background-image:linear-gradient(90deg,#e6eddf33 0%,#e6eddf0a 34%,transparent 54%),url("./festival-manga-hero.webp");background-size:cover;background-position:center,center 48%}
+.hero-content{position:relative;z-index:1;padding:36px 40px 40px 5.5%;max-width:53%;color:#203c34}
+.hero h1{font-family:"EHWA",var(--heading);font-weight:400;font-size:clamp(2rem,3.65vw,2.9rem);line-height:1.27;letter-spacing:-.015em;color:#203f35;text-shadow:0 1px 0 #f6f3df80}
+.hero-content p{color:#3c5349;font-size:15px;font-weight:450;line-height:1.65;margin:14px 0 25px;max-width:320px}
+.hero-cta{display:inline-flex;gap:10px;align-items:center;justify-content:center;min-height:42px;padding:9px 15px;background:#295447;border:1px solid #295447;border-radius:7px;color:#fff8e6;font-size:13.5px;font-weight:750;text-decoration:none;box-shadow:2px 2px 0 #1b3c2b;transition:transform .15s,background .15s}
+.hero-cta:hover{transform:translate(-1px,-2px);background:#38705d}
 .hero-cta span{font-size:17px;line-height:1}
 main{max-width:1130px;margin:0 auto;padding:0 4px;min-width:0}
 .schedule-section{margin-top:33px}
@@ -169,7 +169,7 @@ footer{max-width:1130px;margin:24px auto 0;text-align:center;color:#607361;font-
   .brand-name{font-size:13px}
   .hero-nav{justify-content:center;gap:2px 3px}
   .hero-nav a{padding:7px 9px;min-height:34px;font-size:12px}
-  .hero{margin:13px 14px 0;min-height:374px;align-items:flex-end;border-radius:10px;box-shadow:3px 4px 0 #1c4b3c;background-image:linear-gradient(180deg,#123f3a0a 22%,#123f3a43 48%,#0c352ee6 75%,#0c352efa 100%),url("./festival-comic-hero.webp");background-position:center,72% 45%}
+  .hero{margin:13px 14px 0;min-height:374px;align-items:flex-end;border-radius:10px;box-shadow:3px 4px 0 #355848;background-image:linear-gradient(180deg,transparent 22%,#e4ecdf06 36%,#e3ecdfb5 62%,#e7eddef5 80%,#e7eddefc 100%),url("./festival-manga-hero.webp");background-position:center,78% 45%}
   .hero-content{max-width:100%;padding:19px 20px 22px}
   .hero h1{font-size:clamp(26px,6.5vw,34px);line-height:1.26}
   .hero-content p{font-size:13px;margin:9px 0 15px}
