@@ -26,7 +26,7 @@ const mailEndpoint='https://rmjwvfbhtesmhgmsgzeg.supabase.co/functions/v1/inquir
 async function mailApi(body){const r=await fetch(mailEndpoint,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(body),cache:'no-store'});if(!r.ok)throw Error('Mail request failed');return r.json();}
 const emailArea=el('div','inquiry-email');emailArea.hidden=true;
 const emailLabel=el('label','','답변 알림 이메일 (선택)'),email=el('input');email.type='email';email.id='inquiry-notify-email';emailLabel.htmlFor=email.id;email.maxLength=254;email.autocomplete='email';
-const emailConsentLabel=el('label','inquiry-consent'),emailConsent=el('input');emailConsent.type='checkbox';emailConsentLabel.append(emailConsent,el('span','','답변 알림을 위해 이메일 주소를 저장하고 발송 서비스(Resend)에 전달하는 데 동의합니다.'));
+const emailConsentLabel=el('label','inquiry-consent'),emailConsent=el('input');emailConsent.type='checkbox';emailConsentLabel.append(emailConsent,el('span','','답변 알림을 위해 이메일 주소를 저장하고 Google 메일 발송 서비스에 전달하는 데 동의합니다.'));
 emailArea.append(emailLabel,email,emailConsentLabel,el('p','inquiry-help','이메일은 답변 알림에만 사용됩니다. 알림을 받지 않아도 문의 코드를 통해 답변을 확인할 수 있어요.'));form.insertBefore(emailArea,consentLabel);
 const mailRetry=el('button','','이메일 알림 다시 연결');mailRetry.type='button';mailRetry.hidden=true;codeBox.append(mailRetry);let pendingMail=null;
 mailApi({action:'status'}).then(x=>{emailArea.hidden=!x.ready;}).catch(()=>{});
