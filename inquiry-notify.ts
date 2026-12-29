@@ -1,3 +1,4 @@
+import {createRemoteJWKSet,jwtVerify} from 'npm:jose@5';
 import { createClient } from "npm:@supabase/supabase-js@2";
 const url = Deno.env.get("SUPABASE_URL")!;
 const service = createClient(url, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!, {auth:{persistSession:false,autoRefreshToken:false}});
@@ -5,7 +6,9 @@ const key = Deno.env.get("RESEND_API_KEY");
 const from = Deno.env.get("NOTIFY_FROM");
 const admin = Deno.env.get("NOTIFY_ADMIN_EMAIL");
 const ready = Boolean(key && from && admin);
-const guestReady = ready && !from?.toLowerCase().includes("onboarding@resend.dev");
+const audience = Deno.env.get('GOOGLE_SCRIPT_AUDIENCE');
+const guestReady = Boolean(audience && admin);
+const googleKeys = createRemoteJWKSet(new URL('https://www.googleapis.com/oauth2/v3/certs'));
 const origin = "https://ewhafesta.github.io";
 const headers = {"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Headers":"authorization, apikey, content-type, x-client-info","Access-Control-Allow-Methods":"POST, OPTIONS","Content-Type":"application/json","Cache-Control":"no-store"};
 const reply = (body: unknown, status=200) => new Response(JSON.stringify(body),{status,headers});
@@ -29,15 +32,34 @@ Deno.serve(async req=>{
   const raw=await req.text(); if(raw.length>2048) return reply({error:"size"},413);
   const b=JSON.parse(raw);
   if(b.action==="status") return reply({ready:guestReady,adminReady:ready});
-  if(!ready) return reply({ready:false});
+  if(b.action==='google-poll' || b.action==='google-finish') {
+   if(!guestReady) return reply({error:'unavailable'},503);
+   const token=(req.headers.get('Authorization')||'').replace(/^Bearer /,'');
+   let claims; try { ({payload:claims}=await jwtVerify(token,googleKeys,{issuer:['https://accounts.google.com','accounts.google.com'],audience})); } catch { return reply({error:'unauthorized'},401); }
+   if(claims.email_verified!==true || typeof claims.email!=='string' || claims.email.toLowerCase()!==admin!.toLowerCase()) return reply({error:'forbidden'},403);
+   if(b.action==='google-finish') {
+    if(typeof b.job!=='string' || !uuid.test(b.job) || typeof b.sent!=='boolean') return reply({error:'invalid'},400);
+    const {data:job,error}=await service.from('festival_inquiry_mail_jobs').select('id').eq('id',b.job).eq('kind','guest').eq('state','sending').maybeSingle();
+    if(error || !job) return reply({error:'invalid'},400);
+    const result=await service.rpc('festival_inquiry_mail_finish',{p_job:b.job,p_sent:b.sent});
+    if(result.error) return reply({error:'finish'},500);
+    return reply({ok:true});
+   }
+   const {data:rows,error}=await service.from('festival_inquiry_mail_jobs').select('inquiry_id').eq('kind','guest').in('state',['pending','failed','sending']).lt('attempts',5).gt('updated_at',new Date(Date.now()-86400000).toISOString()).order('updated_at').limit(10);
+   if(error) return reply({error:'queue'},500);
+   const jobs=[];
+   for(const row of rows||[]) { const {data:job}=await service.rpc('festival_inquiry_mail_claim',{p_id:row.inquiry_id,p_kind:'guest'}); if(job?.email) jobs.push(job); }
+   return reply({jobs});
+  }
+  if(!ready && !guestReady) return reply({ready:false});
   if(b.action==="register" && !guestReady) return reply({ready:false});
   if(b.action==="register" && typeof b.code==="string" && /^[0-9a-f]{64}$/.test(b.code)) {
    const {data:id,error}=await service.rpc("festival_inquiry_mail_register",{p_code:b.code,p_email:typeof b.email==="string"?b.email:null,p_consent:b.consent===true});
    if(error || !id) return reply({error:"invalid"},400);
-   await deliver(id,"guest"); return reply({ready:true,registered:true});
+   return reply({ready:true,registered:true});
   }
   if(b.action==="wake" && typeof b.id==="string" && uuid.test(b.id) && ["admin","guest"].includes(b.kind)) {
-   if(b.kind==="guest" && !guestReady) return reply({ready:false});
+   if(b.kind==="guest") return reply({ready:guestReady});
    await deliver(b.id,b.kind); return reply({ready:true});
   }
   return reply({error:"invalid"},400);
