@@ -35,16 +35,20 @@ async function loadFaq(manual=false){if(faqBusy)return;faqBusy=true;refresh.disa
   if(stamp!==lastFaq){lastFaq=stamp;renderFaq(rows);}faqStatus.textContent=rows.length?(manual?'최신 FAQ를 확인했습니다.':''):'아직 등록된 질문이 없습니다.';
  }catch{faqStatus.textContent='FAQ를 불러오지 못했습니다. 다시 시도해 주세요.';}finally{faqBusy=false;refresh.disabled=false;}}
 refresh.onclick=()=>loadFaq(true);loadFaq();setInterval(()=>{if(!document.hidden)loadFaq();},45000);
-const cssLink=el('link');cssLink.rel='stylesheet';cssLink.href='./campus-game.css?v=2';document.head.append(cssLink);
+const cssLink=el('link');cssLink.rel='stylesheet';cssLink.href='./campus-game.css?v=3';document.head.append(cssLink);
 const game=el('section','break-game');game.id='campus-game';game.setAttribute('aria-labelledby','game-title');game.setAttribute('data-i18n-skip','');
 const gameTitle=el('h2','','쉬어가는 코너 · 학교 부수기');gameTitle.id='game-title';
 const card=el('div','game-card'),top=el('div','game-top'),stats=el('div','game-stats'),active=el('span'),hitsLabel=el('span');stats.append(active,hitsLabel);
 const sound=el('button','game-sound');sound.type='button';top.append(stats,sound);
+const testLabel=el('p','game-test-label');testLabel.hidden=true;
+const overall=el('div','game-overall game-overall-top'),overallSummary=el('strong'),overallTotal=el('span'),overallProgress=el('progress','game-progress');overall.append(overallSummary,overallTotal,overallProgress);
+const chooseRow=el('div','game-choose-row'),chooseTitle=el('h3','game-choose-title'),finaleButton=el('button','game-finale-button');finaleButton.type='button';finaleButton.hidden=true;chooseRow.append(chooseTitle,finaleButton);
+const selector=el('div','game-selector');selector.setAttribute('role','group');
 const level=el('div','game-level'),stageNumber=el('span','game-number'),stageName=el('span');level.append(stageNumber,stageName);
 const target=el('button','game-target');target.type='button';target.disabled=true;
 const scene=el('span','game-scene'),building=el('img','game-building-art');building.alt='';building.draggable=false;scene.append(building);
 const cr=document.createElementNS('http://www.w3.org/2000/svg','svg');cr.setAttribute('class','game-cracks');cr.setAttribute('viewBox','0 0 480 319');cr.setAttribute('preserveAspectRatio','xMidYMid meet');cr.setAttribute('aria-hidden','true');
-// Pure comic-style decorative marks, progressively revealed over every illustration.
+// Decorative, cartoon-only visual marks.
 const crackPaths=[
  ['M172 103l12 13-6 11 14 15-5 15 16 15',.035,.36],
  ['M310 112l-15 10 6 15-18 17 10 12-11 18',.14,.53],
@@ -56,91 +60,121 @@ const crackPaths=[
  ['M183 211l11-14 18 8 10-9 21 8 9-12',.65,.99],
  ['M288 207l-14-10-10 9-13-7-12 14',.74,1]
 ];
-const paths=crackPaths.map(([d,start,end],i)=>{const p=document.createElementNS(cr.namespaceURI,'path');p.setAttribute('d',d);p.setAttribute('pathLength','100');if(i>4)p.setAttribute('class','minor');cr.append(p);return {p,start,end};});scene.append(cr);
-const flash=el('span','game-click-flash'),dust=el('img','game-dust'),collapseCallout=el('span','game-collapse-callout');dust.alt='';dust.src='./campus-comic-dust.webp';flash.setAttribute('aria-hidden','true');collapseCallout.setAttribute('aria-hidden','true');target.append(scene,dust,flash,collapseCallout);
+const paths=crackPaths.map(([d,start,end],i)=>{const p=document.createElementNS('http://www.w3.org/2000/svg','path');p.setAttribute('d',d);p.setAttribute('pathLength','100');if(i>4)p.setAttribute('class','minor');cr.append(p);return {p,start,end};});scene.append(cr);
+const flash=el('span','game-click-flash'),dust=el('img','game-dust'),collapseCallout=el('span','game-collapse-callout'),fist=el('img','game-fist');dust.alt='';dust.src='./campus-comic-dust.webp';fist.src='./campus-comic-fist.webp';fist.alt='';fist.draggable=false;flash.setAttribute('aria-hidden','true');collapseCallout.setAttribute('aria-hidden','true');fist.setAttribute('aria-hidden','true');target.append(scene,dust,fist,flash,collapseCallout);
 const stageUI=el('div','game-stage-ui'),progress=el('progress','game-progress');progress.max=1;progress.value=0;
-const progressLabel=el('div','game-progress-label'),counter=el('span'),damageLabel=el('span','game-damage-label');progressLabel.append(counter,damageLabel);stageUI.append(progress,progressLabel);
-const clear=el('div','game-clear');clear.hidden=true;const celebration=el('div','game-celebration'),clearedTitle=el('span','game-cleared-title','ALL CLEAR!'),speech=el('div','game-speech'),mascot=el('img','game-mascot');mascot.src='./hwaryeong.webp';mascot.alt='화령이';celebration.append(clearedTitle,speech,mascot);clear.append(celebration);
+const progressLabel=el('div','game-progress-label'),counter=el('span'),damageLabel=el('span','game-damage-label');progressLabel.append(counter,damageLabel);
+const punch=el('button','game-punch-control');punch.type='button';punch.disabled=true;const punchIcon=el('img');punchIcon.src='./campus-comic-fist.webp';punchIcon.alt='';const punchText=el('span');punch.append(punchIcon,punchText);stageUI.append(progress,progressLabel,punch);
+const clear=el('div','game-clear');clear.hidden=true;const celebration=el('div','game-celebration'),clearedTitle=el('span','game-cleared-title','CLEAR!'),speech=el('div','game-speech'),mascot=el('img','game-mascot');mascot.src='./campus-hwaryeong-freed.webp';mascot.alt='화령이';celebration.append(clearedTitle,speech,mascot);clear.append(celebration);
 const instruction=el('p','game-instruction'),status=el('p','game-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
-const overall=el('div','game-overall'),overallSummary=el('strong'),overallTotal=el('span'),overallProgress=el('progress','game-progress'),route=el('div','game-route');overall.append(overallSummary,overallTotal,overallProgress,route);
-const roster=el('details','game-roster'),rosterTitle=el('summary'),rosterList=el('ul');roster.append(rosterTitle,rosterList);
-card.append(top,level,target,stageUI,clear,instruction,status,overall,roster);game.append(gameTitle,card);contact.before(game);
-// [Korean, English, Chinese, Japanese], game-only targets; not actual engineering characteristics.
+card.append(top,testLabel,overall,chooseRow,selector,level,target,stageUI,clear,instruction,status);game.append(gameTitle,card);contact.before(game);
+// Names remain aligned to server building IDs 1–14; goals now come exclusively from the server.
 const buildings=[
- {names:['대강당','Welch-Ryang Auditorium','大讲堂','大講堂'],hp:10000},
- {names:['ECC','ECC','ECC','ECC'],hp:15000},
- {names:['학생문화관','Student Union','学生文化馆','学生文化館'],hp:8500},
- {names:['학관','Hakgwan','学馆','学館'],hp:11000},
- {names:['약학관 A동','Pharmacy A','药学馆 A栋','薬学館 A棟'],hp:8000},
- {names:['이화·포스코관','Ewha-POSCO Hall','梨花·浦项馆','梨花・ポスコ館'],hp:11000},
- {names:['종합과학관 A동','Science Building A','综合科学馆 A栋','総合科学館 A棟'],hp:12000},
- {names:['산학협력관','Research & Industry Hall','产学合作馆','産学協力館'],hp:10500},
- {names:['법학관','Law Hall','法学馆','法学館'],hp:8500},
- {names:['중앙도서관','Central Library','中央图书馆','中央図書館'],hp:12000},
- {names:['헬렌관','Helen Hall','海伦馆','ヘレン館'],hp:7500},
- {names:['조형예술관 A동','Fine Arts A','造型艺术馆 A栋','造形芸術館 A棟'],hp:8500},
- {names:['체육관 A동','Gymnasium A','体育馆 A栋','体育館 A棟'],hp:6500}
+ ['대강당','Welch-Ryang Auditorium','大讲堂','大講堂'],
+ ['ECC','ECC','ECC','ECC'],
+ ['학생문화관','Student Union','学生文化馆','学生文化館'],
+ ['학관','Hakgwan','学馆','学館'],
+ ['약학관 A동','Pharmacy A','药学馆 A栋','薬学館 A棟'],
+ ['이화·포스코관','Ewha-POSCO Hall','梨花·浦项馆','梨花・ポスコ館'],
+ ['종합과학관 A동','Science Building A','综合科学馆 A栋','総合科学館 A棟'],
+ ['산학협력관','Research & Industry Hall','产学合作馆','産学協力館'],
+ ['법학관','Law Hall','法学馆','法学館'],
+ ['중앙도서관','Central Library','中央图书馆','中央図書館'],
+ ['헬렌관','Helen Hall','海伦馆','ヘレン館'],
+ ['조형예술관 A동','Fine Arts A','造型艺术馆 A栋','造形芸術館 A棟'],
+ ['체육관 A동','Gymnasium A','体育馆 A栋','体育館 A棟'],
+ ['의과대학','College of Medicine','医学院','医科大学']
 ];
-const goal=buildings.reduce((n,b)=>n+b.hp,0);overallProgress.max=goal;overallProgress.value=0;
-const locales=['ko','en','zh-CN','ja'];
+const N=buildings.length,locales=['ko','en','zh-CN','ja'];
 const L={
  title:['쉬어가는 코너 · 학교 부수기','Break time · Campus click game','休息时间 · 校园点击游戏','ひと休み · キャンパスクリックゲーム'],
  loading:['건물 정보를 불러오고 있어요.','Loading building information…','正在加载建筑信息…','建物情報を読み込み中です。'],
  active:['참여 중','Active now','当前参与','参加中'],hits:['공동 클릭','Shared clicks','共同点击','共同クリック'],
  soundOn:['🔊 소리 켜짐','🔊 Sound on','🔊 声音开启','🔊 音あり'],soundOff:['🔇 소리 꺼짐','🔇 Sound off','🔇 声音关闭','🔇 消音'],
- instruction:['건물을 터치해 함께 클릭 수를 모아요! 모든 참여자의 클릭이 합산됩니다.','Tap the comic building! Everyone’s clicks count toward the shared goal.','点击漫画建筑！所有人的点击数将一起累计。','漫画の建物をタップ！みんなのクリック数が合算されます。'],
+ instruction:['원하는 건물을 골라 주먹으로 쳐 보세요! 모든 참여자의 클릭은 건물별로 합산됩니다.','Choose a comic building and punch it! Everyone’s clicks are shared per building.','选择漫画建筑并点击！每栋建筑的点击数共同累计。','好きな漫画の建物を選んでパンチ！クリック数は建物ごとに共有されます。'],
  complete:['완료','Cleared','已完成','クリア'],overall:['전체 진행률','Overall progress','总进度','全体進捗'],
- roster:['건물 목록 · 목표 클릭 수','Buildings · click goals','建筑列表 · 目标点击数','建物一覧・目標クリック数'],
- target:['누르기','Tap building','点击建筑','建物をタップ'],
+ choose:['건물 선택','Choose a building','选择建筑','建物を選択'],punch:['주먹으로 치기','Punch!','挥拳点击','パンチ！'],
  progress:['건물 진행률','Building progress','建筑进度','建物進捗'],
  dmg:['균열 진행','Damage','裂纹进度','ひび割れ進捗'],
- hit:['콕!','TAP!','点！','ポン！'],collapse:['와르르!','CRUMBLE!','哗啦！','ガラガラ！'],
+ hit:['퍽!','POW!','砰！','ドン！'],collapse:['와르르!','CRUMBLE!','哗啦！','ガラガラ！'],
  clear:['축하해, 종강이야!','Congrats, the semester is over!','恭喜，结课啦！','おめでとう、学期終了だよ！'],
+ freedom:['공부에서 해방!','Freedom from studying!','终于不用学习啦！','勉強から解放！'],
  cleared:['모든 건물을 완료했어요!','All buildings cleared!','所有建筑已完成！','すべての建物をクリア！'],
- next:['건물 완료! 다음 건물로 이동해요.','Building cleared! Moving to the next one.','建筑完成！进入下一栋。','建物クリア！次の建物へ。'],
+ next:['CLEAR! 다음 건물을 선택해 보세요.','CLEAR! Choose another building.','CLEAR！选择另一栋建筑吧。','CLEAR！次の建物を選ぼう。'],
+ finale:['종강 축하 화면','Semester-end celebration','结课庆祝画面','学期終了のお祝い'],
+ test:['테스트 모드 · 건물당 10번','Test mode · 10 clicks per building','测试模式 · 每栋点击10次','テストモード・各10クリック'],
  slow:['잠시 천천히 눌러 주세요.','Please tap a little more slowly.','请稍慢一点。','少しゆっくりタップしてください。'],
  queue:['저장 중입니다. 잠시 기다려 주세요.','Saving your clicks…','正在保存点击…','クリックを保存中です。'],
  offline:['연결을 확인하고 있어요. 다시 시도해 주세요.','Checking the connection. Please try again.','请检查网络连接后重试。','接続を確認しています。再試行してください。'],
  failed:['클릭을 저장하지 못했습니다. 다시 시도해 주세요.','Could not save the click. Please try again.','点击保存失败，请重试。','クリックを保存できませんでした。再試行してください。'],
- intact:['아직 멀쩡해요','Intact','完好','無傷'],
- mascot:['화령이','Hwaryeong','花灵','ファリョン']
+ mascot:['공부에서 해방된 화령이','Hwaryeong celebrating semester freedom','庆祝结课的花灵','勉強から解放されたファリョン']
 };
 function langIndex(){return Math.max(0,locales.indexOf(document.documentElement.lang));}
 function tr(k){return L[k][langIndex()];}
 function fmt(n){return n.toLocaleString(locales[langIndex()]);}
-function label(i){return buildings[i].names[langIndex()];}
-function locate(hits){let offset=Math.max(0,hits);for(let i=0;i<buildings.length;i++){if(offset<buildings[i].hp)return {index:i,damage:offset};offset-=buildings[i].hp;}return {index:buildings.length,damage:0};}
-const routeMarks=buildings.map((b,i)=>{const mark=el('i','',String(i+1));route.append(mark);return mark;});
-const rosterRows=buildings.map((b,i)=>{const li=el('li'),n=el('span'),hp=el('span');li.append(n,hp);rosterList.append(li);return {li,n,hp};});
+function label(i){return buildings[i][langIndex()];}
+function src(i){return './campus-comic-'+String(i+1).padStart(2,'0')+'.webp';}
+const choices=buildings.map((_,i)=>{const button=el('button','game-choice'),name=el('span','game-choice-name'),meta=el('span','game-choice-meta');button.type='button';button.disabled=true;button.setAttribute('aria-pressed','false');button.append(name,meta);selector.append(button);button.addEventListener('click',()=>selectBuilding(i));return {button,name,meta};});
 let session;try{session=sessionStorage.getItem('ewha-game-session');if(!session){session=crypto.randomUUID();sessionStorage.setItem('ewha-game-session',session);}}catch{session=crypto.randomUUID();}
-let total=null,activeCount=0,pending=0,pumping=false,inView=false,shown=-1,transition=false,audio,soundOn=true,statusKey='',tapTimer=0,connectionFailed=false;
+let selected=0,states=null,version=-1,testMode=false,activeCount=0,pending=[],pumping=false,inView=false,transition=null,transitionTimer=0,finale=false,audio,soundOn=true,statusKey='',tapTimer=0,connectionFailed=false;
 try{soundOn=localStorage.getItem('ewha-game-sound')!=='off';}catch{}
+function isClear(i){return !!states&&states[i].hits>=states[i].goal;}
+function allClear(){return !!states&&states.every(s=>s.hits>=s.goal);}
 function statusText(k=''){statusKey=k;status.textContent=k?tr(k):'';}
 function soundLabel(){sound.textContent=tr(soundOn?'soundOn':'soundOff');sound.setAttribute('aria-pressed',String(soundOn));}
 sound.onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('ewha-game-sound',soundOn?'on':'off');}catch{}soundLabel();};
-function bubble(){if(!soundOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=audio||new AC();if(audio.state==='suspended')audio.resume().catch(()=>{});const t=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();osc.type='triangle';osc.frequency.setValueAtTime(420,t);osc.frequency.exponentialRampToValueAtTime(720,t+.04);osc.frequency.exponentialRampToValueAtTime(230,t+.11);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.025,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+.12);osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.13);osc.onended=()=>{osc.disconnect();gain.disconnect();};}catch{}}
-function staticLabels(){gameTitle.textContent=tr('title');instruction.textContent=tr('instruction');rosterTitle.textContent=tr('roster');progress.setAttribute('aria-label',tr('progress'));overallProgress.setAttribute('aria-label',tr('overall'));flash.textContent=tr('hit');collapseCallout.textContent=tr('collapse');speech.textContent=tr('clear');mascot.alt=tr('mascot');soundLabel();statusText(statusKey);}
+function popSound(){if(!soundOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=audio||new AC();if(audio.state==='suspended')audio.resume().catch(()=>{});const t=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();osc.type='triangle';osc.frequency.setValueAtTime(240,t);osc.frequency.exponentialRampToValueAtTime(95,t+.09);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.04,t+.009);gain.gain.exponentialRampToValueAtTime(.0001,t+.13);osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.14);osc.onended=()=>{osc.disconnect();gain.disconnect();};}catch{}}
+function staticLabels(){gameTitle.textContent=tr('title');instruction.textContent=tr('instruction');chooseTitle.textContent=tr('choose');selector.setAttribute('aria-label',tr('choose'));punchText.textContent=tr('punch');punch.setAttribute('aria-label',tr('punch'));finaleButton.textContent=tr('finale');progress.setAttribute('aria-label',tr('progress'));overallProgress.setAttribute('aria-label',tr('overall'));flash.textContent=tr('hit');collapseCallout.textContent=tr('collapse');mascot.alt=tr('mascot');testLabel.textContent=tr('test');soundLabel();statusText(statusKey);}
 function damageArt(ratio){for(const {p,start,end} of paths){const v=Math.max(0,Math.min(1,(ratio-start)/(end-start)));p.style.strokeDashoffset=100*(1-v);p.style.opacity=v>0?'1':'0';}
  target.dataset.damage=ratio>=.86?'4':ratio>=.62?'3':ratio>=.35?'2':ratio>=.035?'1':'0';}
-function stageDisplay(index,damage){shown=index;const cleared=index>=buildings.length;clear.hidden=!cleared;target.hidden=cleared;target.disabled=cleared||transition||total===null;stageUI.hidden=cleared;
- if(cleared){stageNumber.textContent='13 / 13';stageName.textContent=tr('cleared');return;}
- if(building.dataset.index!==String(index)){building.dataset.index=String(index);building.src='./campus-comic-'+String(index+1).padStart(2,'0')+'.webp';let next=buildings[index+1];if(next){const preload=new Image();preload.src='./campus-comic-'+String(index+2).padStart(2,'0')+'.webp';}}
- const b=buildings[index],ratio=damage/b.hp;stageNumber.textContent=String(index+1).padStart(2,'0')+' / '+buildings.length;stageName.textContent=label(index);target.setAttribute('aria-label',label(index)+' · '+tr('target'));progress.max=b.hp;progress.value=damage;counter.textContent=fmt(damage)+' / '+fmt(b.hp);damageLabel.textContent=tr('dmg')+' '+(ratio*100).toFixed(2)+'%';damageArt(ratio);
+function cancelTransition(){clearTimeout(transitionTimer);transition=null;target.classList.remove('is-collapsing');}
+function cancelTap(){clearTimeout(tapTimer);target.classList.remove('is-hit');}
+function selectBuilding(i){if(!states||i<0||i>=N)return;cancelTransition();cancelTap();selected=i;finale=false;statusText();draw();}
+finaleButton.onclick=()=>{if(!allClear())return;cancelTransition();cancelTap();finale=true;statusText('cleared');draw();};
+function startCollapse(i){if(transition!==null||selected!==i||finale)return;transition=i;pending=pending.filter(entry=>entry.index!==i);cancelTap();target.classList.add('is-collapsing');target.disabled=true;punch.disabled=true;statusText('next');transitionTimer=setTimeout(()=>{if(transition!==i)return;cancelTransition();if(allClear()){finale=true;statusText('cleared');}else statusText('next');draw();},1500);}
+function draw(){
+ active.textContent=tr('active')+' · '+(states?fmt(activeCount):'…');const total=states?states.reduce((n,s)=>n+s.hits,0):0,goal=states?states.reduce((n,s)=>n+s.goal,0):1;
+ hitsLabel.textContent=tr('hits')+' · '+(states?fmt(total):'…');testLabel.hidden=!states||!testMode;
+ overallSummary.textContent=tr('complete')+' '+(states?states.filter(s=>s.hits>=s.goal).length:0)+' / '+N;overallTotal.textContent=states?fmt(total)+' / '+fmt(goal)+' · '+(total/goal*100).toFixed(1)+'%':'—';
+ overallProgress.max=goal;overallProgress.value=total;
+ finaleButton.hidden=!allClear()||finale;
+ choices.forEach(({button,name,meta},i)=>{const done=isClear(i),current=i===selected&&!finale;button.disabled=!states;button.className='game-choice'+(done?' done':'')+(current?' current':'');button.setAttribute('aria-pressed',String(current));name.textContent=label(i);meta.textContent=done?'✓ CLEAR':states?fmt(states[i].hits)+' / '+fmt(states[i].goal):'…';button.setAttribute('aria-label',label(i)+' · '+meta.textContent);});
+ if(!states){stageName.textContent=tr('loading');target.hidden=false;target.disabled=true;punch.disabled=true;return;}
+ const s=states[selected],ratio=s.hits/s.goal,stageClear=isClear(selected)&&transition!==selected;
+ const showingClear=finale||stageClear;
+ clear.hidden=!showingClear;clear.classList.toggle('all-clear',finale);target.hidden=showingClear;stageUI.hidden=showingClear;
+ target.disabled=showingClear||transition!==null;punch.disabled=target.disabled;
+ stageNumber.textContent=finale?'ALL CLEAR':String(selected+1).padStart(2,'0')+' / '+N;
+ stageName.textContent=finale?tr('cleared'):label(selected)+(stageClear?' · CLEAR':'');
+ if(showingClear){clearedTitle.textContent=finale?'ALL CLEAR!':'CLEAR!';speech.textContent=finale?tr('clear'):tr('freedom');return;}
+ if(building.dataset.index!==String(selected)){building.dataset.index=String(selected);building.src=src(selected);}
+ target.setAttribute('aria-label',label(selected)+' · '+tr('punch'));progress.max=s.goal;progress.value=s.hits;counter.textContent=fmt(s.hits)+' / '+fmt(s.goal);damageLabel.textContent=tr('dmg')+' '+(ratio*100).toFixed(2)+'%';damageArt(ratio);
 }
-function draw(){active.textContent=tr('active')+' · '+(total===null?'…':fmt(activeCount));hitsLabel.textContent=tr('hits')+' · '+(total===null?'…':fmt(total));
- if(total===null){stageName.textContent=tr('loading');overallSummary.textContent=tr('overall');overallTotal.textContent='— / '+fmt(goal);return;}
- const state=locate(total);overallSummary.textContent=tr('complete')+' '+Math.min(state.index,buildings.length)+' / '+buildings.length;overallTotal.textContent=fmt(Math.min(total,goal))+' / '+fmt(goal)+' · '+(Math.min(total,goal)/goal*100).toFixed(1)+'%';overallProgress.value=Math.min(total,goal);
- for(let i=0;i<buildings.length;i++){const cls=i<state.index?'done':i===state.index?'current':'';routeMarks[i].className=cls;routeMarks[i].textContent=i<state.index?'✓':String(i+1);routeMarks[i].title=label(i)+' · '+fmt(buildings[i].hp);rosterRows[i].li.className=cls;rosterRows[i].n.textContent=(i<state.index?'✓ ':i===state.index?'▸ ':'')+label(i);rosterRows[i].hp.textContent=fmt(buildings[i].hp);}
- if(transition)return;
- if(shown>=0&&shown<buildings.length&&state.index>shown){transition=true;pending=0;target.disabled=true;clearTimeout(tapTimer);target.classList.remove('is-hit');progress.value=buildings[shown].hp;counter.textContent=fmt(buildings[shown].hp)+' / '+fmt(buildings[shown].hp);damageLabel.textContent=tr('dmg')+' 100%';damageArt(1);target.classList.add('is-collapsing');statusText('next');setTimeout(()=>{target.classList.remove('is-collapsing');transition=false;shown=-1;statusText(locate(total).index>=buildings.length?'cleared':'');draw();},1500);return;}
- stageDisplay(state.index,state.damage);
+function applyState(data){
+ if(!Number.isSafeInteger(data.version)||data.version<1||!Array.isArray(data.buildings)||data.buildings.length!==N)throw Error('Invalid game state');
+ const incoming=Array(N).fill(null);for(const s of data.buildings){if(!Number.isSafeInteger(s.id)||s.id<1||s.id>N||incoming[s.id-1]||!Number.isSafeInteger(s.hits)||!Number.isSafeInteger(s.goal)||s.goal<1||s.hits<0||s.hits>s.goal)throw Error('Invalid state');incoming[s.id-1]={hits:s.hits,goal:s.goal};}
+ if(data.version<version)return;
+ const reset=version!==data.version,wasClear=!reset&&isClear(selected),wasAll=!reset&&allClear();
+ if(reset){cancelTransition();cancelTap();pending=[];states=incoming;version=data.version;finale=allClear();statusText();}
+ else{states=incoming.map((s,i)=>({goal:s.goal,hits:Math.min(s.goal,Math.max(s.hits,states[i].hits))}));}
+ testMode=!!data.test_mode;activeCount=Number(data.active)||0;
+ if(!reset&&!wasClear&&isClear(selected)&&!finale)startCollapse(selected);
+ if(!reset&&!wasAll&&allClear()&&transition===null){finale=true;statusText('cleared');}
+ draw();
 }
 staticLabels();draw();new MutationObserver(()=>{staticLabels();draw();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-async function tick(hit){const r=await fetch(URL+'/rest/v1/rpc/festival_game_tick',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_session:session,p_hit:hit}),cache:'no-store'});if(!r.ok)throw Error('Game unavailable');const data=await r.json();if(!Number.isSafeInteger(data.hits)||data.hits<0)throw Error('Invalid game state');total=total===null?data.hits:Math.max(total,data.hits);activeCount=Number(data.active)||0;draw();return data;}
+async function tick(hit,index=null){const r=await fetch(URL+'/rest/v1/rpc/festival_game_building_tick',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_session:session,p_building:index===null?null:index+1,p_hit:hit}),cache:'no-store'});if(!r.ok)throw Error('Game unavailable');const data=await r.json();applyState(data);return data;}
 let polling=false;
-async function poll(){if(polling||document.hidden)return;polling=true;try{await tick(false);if(connectionFailed){if(statusKey==='offline')statusText();connectionFailed=false;}}catch{connectionFailed=true;statusText('offline');}finally{polling=false;}}
-async function pump(){if(pumping)return;pumping=true;try{while(pending>0&&!transition&&total!==null&&total<goal){pending--;try{const r=await tick(true);if(!r.accepted&&total<goal&&!transition)statusText('slow');else if(statusKey==='slow'||statusKey==='queue'||statusKey==='failed')statusText();}catch{pending=0;statusText('failed');}if(pending)await new Promise(resolve=>setTimeout(resolve,150));}}finally{pumping=false;}}
-target.addEventListener('click',()=>{if(total===null||transition||total>=goal)return;if(pending>=8){statusText('queue');return;}bubble();target.classList.remove('is-hit');void target.offsetWidth;target.classList.add('is-hit');clearTimeout(tapTimer);tapTimer=setTimeout(()=>target.classList.remove('is-hit'),310);pending++;pump();});
+async function poll(){if(polling||document.hidden||pumping)return;polling=true;try{await tick(false);if(connectionFailed){if(statusKey==='offline')statusText();connectionFailed=false;}}catch{connectionFailed=true;statusText('offline');}finally{polling=false;}}
+async function pump(){if(pumping)return;pumping=true;try{while(pending.length&&states){const entry=pending.shift();if(entry.version!==version||isClear(entry.index))continue;try{const r=await tick(true,entry.index);if(!r.accepted&&!isClear(entry.index))statusText('slow');else if(statusKey==='slow'||statusKey==='queue'||statusKey==='failed')statusText();}catch{pending=[];statusText('failed');}if(pending.length)await new Promise(resolve=>setTimeout(resolve,150));}}finally{pumping=false;}}
+function punchSelected(event){if(!states||transition!==null||finale||isClear(selected))return;if(pending.length>=12){statusText('queue');return;}popSound();cancelTap();
+ const rect=target.getBoundingClientRect(),point=event?.currentTarget===target&&event.detail>0&&rect.width&&rect.height;
+ const x=point?Math.max(15,Math.min(85,100*(event.clientX-rect.left)/rect.width)):50;
+ const y=point?Math.max(20,Math.min(79,100*(event.clientY-rect.top)/rect.height)):53;
+ target.style.setProperty('--punch-x',x+'%');target.style.setProperty('--punch-y',y+'%');void target.offsetWidth;target.classList.add('is-hit');tapTimer=setTimeout(()=>target.classList.remove('is-hit'),350);
+ pending.push({index:selected,version});pump();
+}
+target.addEventListener('click',punchSelected);punch.addEventListener('click',punchSelected);
 if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;if(inView)poll();},{rootMargin:'100px'});observer.observe(game);}else{inView=true;poll();}
-setInterval(()=>{if(inView&&!document.hidden)poll();},15000);document.addEventListener('visibilitychange',()=>{if(inView&&!document.hidden)poll();});window.addEventListener('online',()=>{if(inView)poll();});
+setInterval(()=>{if(inView&&!document.hidden)poll();},5000);document.addEventListener('visibilitychange',()=>{if(inView&&!document.hidden)poll();});window.addEventListener('online',()=>{if(inView)poll();});
 })();
