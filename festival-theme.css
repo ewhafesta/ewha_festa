@@ -297,3 +297,70 @@ footer{max-width:1130px;margin:24px auto 0;text-align:center;color:#667976;font-
 .notice-list-link.notice-list-pinned:hover{background:#def0e7}
 .notice-new-badge.notice-pinned-badge{background:#24634b;color:#fff;border-color:#24634b;letter-spacing:0}
 .notice-list-pinned .notice-list-title{font-weight:750;color:#194b39}
+
+/* Festival guide navigation and accessible email copy actions. */
+.festival-card-link{color:inherit;text-decoration:none;transition:transform .16s,border-color .16s,background .16s}
+.festival-card-link:hover{transform:translateY(-2px);border-color:#437e68;background:#f7fcf9}
+.festival-card-link:focus-visible{outline-offset:3px}
+.festival-card-link .festival-art{position:relative}
+.festival-detail-arrow{position:absolute;right:9px;bottom:9px;display:grid;place-items:center;width:27px;height:27px;border:1px solid #9ab7b0;border-radius:50%;background:#fff;color:#205e47;font-size:16px;font-weight:700;line-height:1;pointer-events:none}
+#channels .email-copy-button{display:inline-flex;align-items:center;gap:7px;max-width:100%;padding:6px 10px;background:#fff;border:1px solid #9dbab3;border-radius:100px;color:var(--green);overflow-wrap:anywhere;line-height:1.5;text-align:left;font-size:inherit}
+#channels .email-copy-button:hover{background:#fce8f3}
+.copy-icon{position:relative;width:11px;height:13px;border:1.3px solid currentColor;border-radius:2px;display:block;flex:none;margin-right:3px}
+.copy-icon::after{content:"";position:absolute;inset:2px -4px -4px 2px;border:1.3px solid currentColor;background:white;border-radius:2px}
+.email-copy-status{font-size:12px!important;font-weight:650;color:#23614d!important;margin:7px 0 0!important;overflow-wrap:anywhere}
+.email-copy-status:empty{display:none}
+button.support-link{cursor:pointer}
+.festival-detail-page{--guide-accent:#deefe7;--guide-ink:#255c46;display:flex;flex-direction:column}
+.festival-detail-page.daedong{--guide-accent:#e3edf8;--guide-ink:#315b70}
+.festival-detail-header{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:15px max(22px,calc((100% - 1000px)/2));background:white;border-bottom:1px solid #c4d7d4}
+.festival-wordmark{font:750 18px/1.2 var(--heading);letter-spacing:.035em;color:var(--brand);text-decoration:none;white-space:nowrap}
+.festival-detail-header nav{display:flex;align-items:center;gap:clamp(6px,2vw,23px)}
+.festival-detail-header nav a{min-height:40px;padding:8px 3px;display:inline-flex;align-items:center;font-size:13px;font-weight:600;text-decoration:none;white-space:nowrap}
+.festival-detail-header nav a:hover{text-decoration:underline}
+.festival-guide-main{width:100%;max-width:1000px;flex:1;margin:auto;padding:19px 0 0}
+.festival-guide-hero{display:flex;min-height:226px;overflow:hidden;border:1px solid #9cbcb2;border-radius:7px;background:var(--guide-accent)}
+.festival-guide-intro{flex:1;min-width:0;padding:clamp(24px,4vw,44px);display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.festival-guide-date{color:var(--guide-ink);font-size:14px;font-weight:700;letter-spacing:.02em;margin-bottom:8px}
+.festival-guide-hero h1{font-family:"EHWA",var(--heading);font-size:clamp(36px,5.5vw,53px);line-height:1.15;font-weight:400}
+.festival-guide-subtitle{font-size:19px;color:var(--guide-ink);margin-top:7px;font-weight:600}
+.festival-guide-timing{font-size:14px;color:var(--mute);margin-top:12px}
+.festival-guide-news{display:inline-flex;align-items:center;gap:8px;min-height:36px;margin-top:15px;padding:7px 12px;border:1px solid #91aea6;border-radius:100px;background:white;color:var(--brand);font-size:13px;font-weight:700;text-decoration:none}
+.festival-guide-news:hover{background:#fce4ee}
+.festival-guide-art{flex:0 0 39%;border-left:1px solid #9cbcb2;background:var(--guide-accent) url("./festival-pastel-seasons.webp") 0% 50%/300% auto no-repeat}
+.daedong .festival-guide-art{background-position:50% 50%}
+.festival-guide-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:18px 0 25px}
+.festival-guide-nav a{display:flex;min-height:43px;align-items:center;justify-content:center;text-align:center;line-height:1.4;padding:9px 8px;background:white;border:1px solid #a9c4be;border-radius:5px;color:var(--brand);font-size:13px;font-weight:650;text-decoration:none}
+.festival-guide-nav a:hover{background:#fbe9f2}
+.festival-guide-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.festival-guide-panel{min-width:0;scroll-margin-top:14px;padding:22px;background:white;border:1px solid #aec7c3;border-radius:6px}
+.festival-guide-map,.festival-guide-sponsors{grid-column:1/-1}
+.festival-guide-panel .section-title{font-size:19px;margin-bottom:13px}
+.festival-guide-empty{display:grid;place-content:center;justify-items:center;gap:6px;text-align:center;min-height:104px;padding:16px;border:1px dashed #bccdc9;border-radius:5px;background:#f8fbfa;color:#637570;font-size:13px}
+.festival-guide-empty.map-empty{min-height:170px}
+.guide-map-symbol{font-size:32px;line-height:1.2;color:#6a9a84}
+.festival-guide-bottom{display:flex;justify-content:space-between;gap:8px;margin-top:23px}
+.festival-guide-bottom a{font-size:13px;font-weight:650;text-decoration:none;padding:9px 0}
+.festival-guide-bottom a:hover{text-decoration:underline}
+@media(max-width:1040px){.festival-guide-main{padding-left:20px;padding-right:20px}}
+@media(max-width:640px){
+  .festival-detail-header{padding:10px 15px;gap:9px}
+  .festival-wordmark{font-size:15px}
+  .festival-detail-header nav{gap:7px}
+  .festival-detail-header nav a{font-size:11.5px}
+  .festival-guide-main{padding:12px 14px 0}
+  .festival-guide-hero{min-height:200px}
+  .festival-guide-intro{padding:21px 15px}
+  .festival-guide-art{flex-basis:35%;background-size:auto 100%;background-size:300% auto}
+  .festival-guide-date{font-size:12px}
+  .festival-guide-subtitle{font-size:16px}
+  .festival-guide-timing{font-size:12px}
+  .festival-guide-news{font-size:12px;padding:6px 10px}
+  .festival-guide-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:13px 0 17px}
+  .festival-guide-grid{grid-template-columns:1fr;gap:10px}
+  .festival-guide-panel{padding:16px}
+  .festival-guide-panel .section-title{font-size:17px}
+  .festival-guide-empty{min-height:83px}
+  .festival-guide-empty.map-empty{min-height:140px}
+}
+@media(prefers-reduced-motion:reduce){.festival-card-link{transition:none}}
