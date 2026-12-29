@@ -5,8 +5,9 @@ const rows="축제 일정|Festival schedule|庆典日程|祭りの日程\n축준
 const languages=['ko','en','zh-CN','ja'];
 const dictionary=new Map(rows.split('\n').map(line=>line.split('|')).filter(row=>row.length===4).map(row=>[row[0],row.slice(1)]));
 Object.entries({"공지":["Notice","公告","告知"],"최신":["New","最新","最新"],"등록일":["Posted","发布日期","掲載日"],"입력일":["Entered","录入日期","入力日"],"이전":["Previous","上一页","前へ"],"다음":["Next","下一页","次へ"],"이전 페이지":["Previous page","上一页","前のページ"],"다음 페이지":["Next page","下一页","次のページ"],"소식 페이지":["News pages","消息分页","お知らせのページ"],"다시 시도":["Try again","重试","再試行"],"메일 주소 복사":["Copy email address","复制邮箱地址","メールアドレスをコピー"],"복사할 이메일 주소":["Email address to copy","要复制的邮箱地址","コピーするメールアドレス"],"후원 달성률":["Support progress","赞助达成率","支援達成率"],"소식 페이지 이동":["Navigate news pages","消息分页导航","お知らせのページ移動"]}).forEach(([k,v])=>dictionary.set(k,v));
+Object.entries({"FAQ 새로고침":["Refresh FAQ","刷新常见问题","FAQを更新"],"질문을 불러오고 있어요.":["Loading questions…","正在加载问题…","質問を読み込み中です。"],"최신 FAQ를 확인했습니다.":["FAQ is up to date.","已确认最新常见问题。","最新のFAQを確認しました。"],"아직 등록된 질문이 없습니다.":["No questions yet.","暂无问题。","まだ質問はありません。"],"FAQ를 불러오지 못했습니다. 다시 시도해 주세요.":["Unable to load FAQ. Please try again.","无法加载常见问题，请重试。","FAQを読み込めませんでした。再試行してください。"],"쉬어가는 코너 · 학교 부수기":["Break time · Campus click game","休息时间 · 校园点击游戏","ひと休み · キャンパスクリックゲーム"],"건물 정보를 불러오고 있어요.":["Loading building information…","正在加载建筑信息…","建物情報を読み込み中です。"],"건물을 눌러 비눗방울을 터뜨려요! 50번마다 다음 건물로 이동합니다.":["Tap the building to pop bubbles! Every 50 clicks moves to the next building.","点击建筑来戳破泡泡！每点击50次进入下一栋。","建物を押して泡を弾こう！50回ごとに次の建物に進みます。"],"🔊 소리 켜짐":["🔊 Sound on","🔊 声音开启","🔊 音あり"],"🔇 소리 꺼짐":["🔇 Sound off","🔇 声音关闭","🔇 消音"],"건물 진행률":["Building progress","建筑进度","建物の進行状況"],"연결을 확인하고 있어요. 다시 시도해 주세요.":["Connection unavailable. Please try again.","连接失败，请重试。","接続を確認してください。"],"클릭을 저장하지 못했습니다. 다시 시도해 주세요.":["Click could not be saved. Please try again.","点击未能保存，请重试。","クリックを保存できませんでした。再試行してください。"],"잠시 천천히 눌러 주세요.":["Please click a little slower.","请稍微放慢点击速度。","少しゆっくり押してください。"],"대강당":["Auditorium","大礼堂","大講堂"],"ECC":["ECC","ECC","ECC"],"학생문화관":["Student Cultural Center","学生文化馆","学生文化館"],"학관":["Hakgwan","学馆","学館"],"약학관":["Pharmacy Building","药学馆","薬学館"],"포스코관":["POSCO Building","浦项馆","POSCO館"],"종합과학관":["Science Building","综合科学馆","総合科学館"],"산학협력관":["Industry–University Building","产学合作馆","産学協力館"],"법학관":["Law Building","法学馆","法学館"],"중앙도서관":["Central Library","中央图书馆","中央図書館"],"헬렌관":["Helen Hall","海伦馆","ヘレン館"],"조형예술대학":["College of Art and Design","造型艺术学院","造形芸術大学"],"체육관":["Gymnasium","体育馆","体育館"]}).forEach(([k,v])=>dictionary.set(k,v));
 const labels=['한국어','English','中文','日本語'];
-const notices=['공지 번역 시 공개 문구가 MyMemory로 전송됩니다.','Public news text is sent to MyMemory for translation.','公开消息翻译时发送至 MyMemory。','公開のお知らせの翻訳時に MyMemory に送信します。'];
+const notices=['공지·FAQ 번역 시 공개 문구가 MyMemory로 전송됩니다.','Public news and FAQ text is sent to MyMemory for translation.','公开消息翻译时发送至 MyMemory。','公開のお知らせの翻訳時に MyMemory に送信します。'];
 const storageKey='ewha-festa-language';
 let lang='ko';try{const saved=localStorage.getItem(storageKey);if(languages.includes(saved))lang=saved;}catch{}
 const host=document.querySelector('.header-inner, .festival-detail-header, .notice-page-header');if(!host)return;
@@ -23,6 +24,14 @@ function known(s){
  if(lang==='ko')return s;
  const i=languages.indexOf(lang)-1;
  if(dictionary.has(s))return dictionary.get(s)[i];
+
+ let g=s.match(/^참여 중 · (.+)$/);if(g)return ['Playing · ','参与中 · ','参加中 · '][i]+g[1];
+ g=s.match(/^총 클릭 · (.+)$/);if(g)return ['Total clicks · ','总点击 · ','総クリック · '][i]+g[1];
+ g=s.match(/^레벨 (\d+) \/ (\d+) · (.+)$/);if(g)return ['Level ','关卡 ','レベル '][i]+g[1]+' / '+g[2]+' · '+(dictionary.get(g[3])?.[i]||g[3]);
+ g=s.match(/^(\d+)라운드$/);if(g)return ['Round '+g[1],g[1]+'轮',g[1]+'ラウンド'][i];
+ g=s.match(/^(.+) 누르기$/);if(g)return (dictionary.get(g[1])?.[i]||g[1])+[' · Click',' · 点击',' · 押す'][i];
+ g=s.match(/^(.+) 완료! 다음 건물로 이동했어요\.$/);if(g)return (dictionary.get(g[1])?.[i]||g[1])+[' complete! Next building.',' 已完成！进入下一栋。',' 完了！次の建物へ。'][i];
+
 
  const locale=(a,b,c)=>[a,b,c][i];
  let m2=s.match(/^([↻‹›]\s*)(.+?)(\s*[›✓]?)$/);if(m2){const t=known(m2[2].trim());if(t)return m2[1]+t+m2[3];}
@@ -42,7 +51,7 @@ function known(s){
  m=s.match(/^(.+) 상세 안내$/);if(m&&dictionary.has(m[1]))return dictionary.get(m[1])[i]+' '+['details','详情','詳細案内'][i];
  return null;
 }
-function publicNotice(node){const e=node.parentElement;return !!e&&!!e.closest('.notice-list-title, #notice-title, #notice-body');}
+function publicNotice(node){const e=node.parentElement;return !!e&&!!e.closest('.notice-list-title, #notice-title, #notice-body, .faq-question-text, .faq-answer .rich-body');}
 function ignored(el){return !el||!!el.closest('script,style,select,textarea,input,code,pre,svg,[contenteditable], [data-i18n-skip], .admin-panel');}
 function chunks(s){const enc=new TextEncoder(),out=[];let part='';for(const ch of s){if(enc.encode(part+ch).length>440){out.push(part);part='';}part+=ch;}if(part)out.push(part);return out;}
 function remote(s,code){
