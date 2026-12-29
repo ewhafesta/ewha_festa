@@ -290,3 +290,10 @@ footer{max-width:1130px;margin:24px auto 0;text-align:center;color:#667976;font-
   .logo{width:90px;flex-basis:90px;min-width:90px}
   .hero-nav{gap:2px 3px}
 }
+
+
+/* Pinned notices stay inside the ten-item page, before regular posts. */
+.notice-list-link.notice-list-pinned{background:#ecf7f1}
+.notice-list-link.notice-list-pinned:hover{background:#def0e7}
+.notice-new-badge.notice-pinned-badge{background:#24634b;color:#fff;border-color:#24634b;letter-spacing:0}
+.notice-list-pinned .notice-list-title{font-weight:750;color:#194b39}

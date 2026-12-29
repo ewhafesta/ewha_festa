@@ -12,7 +12,7 @@
 <link rel="manifest" href="./site.webmanifest">
 <link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
 <link rel="stylesheet" href="./notice-fonts.css">
-<link rel="stylesheet" href="./festival-theme.css?v=9">
+<link rel="stylesheet" href="./festival-theme.css?v=11">
 </head>
 <body class="notice-page">
 <header class="notice-page-header">
@@ -23,7 +23,7 @@
   <p class="notice-status" id="notice-status" role="status" aria-live="polite">소식을 불러오고 있어요.</p>
   <article class="notice-detail-card" id="notice-article" aria-labelledby="notice-title" hidden>
     <div class="notice-detail-heading">
-      <div class="notice-meta"><span class="notice-category" id="notice-category"></span><time id="notice-date" hidden></time></div>
+      <div class="notice-meta"><span class="notice-new-badge notice-pinned-badge" id="notice-pinned" hidden>공지</span><span class="notice-category" id="notice-category"></span><time id="notice-date" hidden></time></div>
       <h1 id="notice-title"></h1>
     </div>
     <div id="notice-body" class="rich-body"></div>
@@ -34,7 +34,7 @@
 <script src="./rich-text.js?v=3"></script>
 <script src="./festival-categories.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
-<script src="./public-notices.js?v=3"></script>
+<script src="./public-notices.js?v=4"></script>
 <script>EwhaPublicNotices.startDetail();</script>
 </body>
 </html>

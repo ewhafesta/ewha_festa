@@ -115,20 +115,25 @@
       box.setAttribute("aria-busy",String(state==="loading"));
       if(state==="loading"){el("p","소식을 불러오고 있어요.",box);return;}
       if(state==="error"){el("p","소식을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.",box);return;}
-      const list=posts.filter(post=>current==="전체"||EwhaCategories.forPost(post)===current);
+      const matching=posts.filter(post=>current==="전체"||EwhaCategories.forPost(post)===current);
+      // Stable partition: pinned items first; preserve newest-ID order within each group.
+      const list=[...matching.filter(post=>post.is_pinned),...matching.filter(post=>!post.is_pinned)];
+      const firstOrdinary=list.findIndex(post=>!post.is_pinned);
       const total=Math.max(1,Math.ceil(list.length/PAGE_SIZE)),clamped=Math.min(page,total);
       if(clamped!==page){page=clamped;syncUrl();}
       if(!list.length){el("p","아직 올라온 소식이 없어요.",box);return;}
       const items=el("ul",null,box,"notice-list");
       list.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE).forEach((post,index)=>{
         const li=el("li",null,items);
-        const link=el("a",null,li,"notice-list-link");
+        const link=el("a",null,li,"notice-list-link"+(post.is_pinned?" notice-list-pinned":""));
         link.href=detailHref(post.id,current,page);
         const marker=el("span",null,link,"notice-list-marker");
-        if(isRecent(post)){
+        if(post.is_pinned){
+          el("span","공지",marker,"notice-new-badge notice-pinned-badge");
+        }else if(isRecent(post)){
           const badge=el("span","NEW",marker,"notice-new-badge");
           badge.setAttribute("aria-label","최근 7일 이내 등록");
-        }else if(page===1&&index===0){
+        }else if((page-1)*PAGE_SIZE+index===firstOrdinary){
           el("span","최신",marker,"notice-new-badge notice-latest-badge");
         }else{
           const dot=el("span",null,marker,"notice-old-dot");
@@ -167,14 +172,14 @@
       let lastId=null;
       const seen=new Set();
       for(;;){
-        const options={select:"id,type,title,date,created_at",order:"id.desc",limit:String(METADATA_BATCH)};
+        const options={select:"id,type,title,date,created_at,is_pinned",order:"id.desc",limit:String(METADATA_BATCH)};
         if(lastId!==null)options.id="lt."+lastId;
         const rows=await queryPosts(options);
         for(const post of rows){
           const id=String(post.id);
           if(!validPostId(id)||seen.has(id))continue;
           seen.add(id);
-          posts.push({id,type:String(post.type??""),title:String(post.title??"제목 없음"),date:post.date,created_at:post.created_at});
+          posts.push({id,type:String(post.type??""),title:String(post.title??"제목 없음"),date:post.date,created_at:post.created_at,is_pinned:post.is_pinned===true});
         }
         if(rows.length<METADATA_BATCH)break;
         const next=String(rows[rows.length-1]?.id??"");
@@ -208,12 +213,13 @@
     }
     if(!validPostId(requested)){unavailable("해당 소식을 찾을 수 없습니다.");return;}
     try{
-      const rows=await queryPosts({select:"id,type,date,title,body,link,link_label,extra_links",id:"eq."+requested,limit:"1"});
+      const rows=await queryPosts({select:"id,type,date,title,body,link,link_label,extra_links,is_pinned",id:"eq."+requested,limit:"1"});
       if(!rows.length){unavailable("삭제되었거나 공개되지 않은 소식입니다.");return;}
       const p=rows[0],title=String(p.title??"제목 없음");
       document.title=title+" | 해방이화 축제준비위원회";
       $("notice-title").textContent=title;
       $("notice-category").textContent=EwhaCategories.forPost(p);
+      $("notice-pinned").hidden=p.is_pinned!==true;
       const date=$("notice-date");
       if(p.date){date.textContent=String(p.date);date.dateTime=String(p.date);date.hidden=false;}
       const body=$("notice-body");
