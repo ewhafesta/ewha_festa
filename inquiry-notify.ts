@@ -31,6 +31,17 @@ Deno.serve(async req=>{
  try {
   const raw=await req.text(); if(raw.length>2048) return reply({error:"size"},413);
   const b=JSON.parse(raw);
+  if(b.action==='private-media') {
+   if(typeof b.code!=='string' || !/^[0-9a-f]{64}$/.test(b.code)) return reply({error:'invalid'},400);
+   const {data:row,error}=await service.rpc('festival_inquiry_lookup',{p_code:b.code});
+   if(error || !row) return reply({error:'not-found'},404);
+   const urls=[]; for(const path of (Array.isArray(row.answer_media)?row.answer_media:[]).slice(0,4)) {
+    if(typeof path!=='string' || !new RegExp('^notices/[0-9a-f-]{36}[.](jpg|png|webp|gif)$').test(path)) continue;
+    const {data,error}=await service.storage.from('notice-media').createSignedUrl(path,900);
+    if(!error && data) urls.push(data.signedUrl);
+   }
+   return reply({urls});
+  }
   if(b.action==="status") return reply({ready:guestReady,adminReady:ready});
   if(b.action==='google-poll' || b.action==='google-finish') {
    if(!guestReady) return reply({error:'unavailable'},503);
