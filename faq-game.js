@@ -35,7 +35,7 @@ async function loadFaq(manual=false){if(faqBusy)return;faqBusy=true;refresh.disa
   if(stamp!==lastFaq){lastFaq=stamp;renderFaq(rows);}faqStatus.textContent=rows.length?(manual?'최신 FAQ를 확인했습니다.':''):'아직 등록된 질문이 없습니다.';
  }catch{faqStatus.textContent='FAQ를 불러오지 못했습니다. 다시 시도해 주세요.';}finally{faqBusy=false;refresh.disabled=false;}}
 refresh.onclick=()=>loadFaq(true);loadFaq();setInterval(()=>{if(!document.hidden)loadFaq();},45000);
-const cssLink=el('link');cssLink.rel='stylesheet';cssLink.href='./campus-game.css?v=3';document.head.append(cssLink);
+const cssLink=el('link');cssLink.rel='stylesheet';cssLink.href='./campus-game.css?v=4';document.head.append(cssLink);
 const game=el('section','break-game');game.id='campus-game';game.setAttribute('aria-labelledby','game-title');game.setAttribute('data-i18n-skip','');
 const gameTitle=el('h2','','쉬어가는 코너 · 학교 부수기');gameTitle.id='game-title';
 const card=el('div','game-card'),top=el('div','game-top'),stats=el('div','game-stats'),active=el('span'),hitsLabel=el('span');stats.append(active,hitsLabel);
@@ -65,7 +65,7 @@ const flash=el('span','game-click-flash'),dust=el('img','game-dust'),collapseCal
 const stageUI=el('div','game-stage-ui'),progress=el('progress','game-progress');progress.max=1;progress.value=0;
 const progressLabel=el('div','game-progress-label'),counter=el('span'),damageLabel=el('span','game-damage-label');progressLabel.append(counter,damageLabel);
 const punch=el('button','game-punch-control');punch.type='button';punch.disabled=true;const punchIcon=el('img');punchIcon.src='./campus-comic-fist.webp';punchIcon.alt='';const punchText=el('span');punch.append(punchIcon,punchText);stageUI.append(progress,progressLabel,punch);
-const clear=el('div','game-clear');clear.hidden=true;const celebration=el('div','game-celebration'),clearedTitle=el('span','game-cleared-title','CLEAR!'),speech=el('div','game-speech'),mascot=el('img','game-mascot');mascot.src='./campus-hwaryeong-freed.webp';mascot.alt='화령이';celebration.append(clearedTitle,speech,mascot);clear.append(celebration);
+const clear=el('div','game-clear');clear.hidden=true;const celebration=el('div','game-celebration'),clearedTitle=el('span','game-cleared-title','CLEAR!'),speech=el('div','game-speech'),mascot=el('img','game-mascot');mascot.src='./campus-hwaryeong-heart.webp';mascot.alt='화령이';celebration.append(clearedTitle,speech,mascot);clear.append(celebration);
 const instruction=el('p','game-instruction'),status=el('p','game-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
 card.append(top,testLabel,overall,chooseRow,selector,level,target,stageUI,clear,instruction,status);game.append(gameTitle,card);contact.before(game);
 // Names remain aligned to server building IDs 1–14; goals now come exclusively from the server.
@@ -97,8 +97,8 @@ const L={
  progress:['건물 진행률','Building progress','建筑进度','建物進捗'],
  dmg:['균열 진행','Damage','裂纹进度','ひび割れ進捗'],
  hit:['퍽!','POW!','砰！','ドン！'],collapse:['와르르!','CRUMBLE!','哗啦！','ガラガラ！'],
- clear:['축하해, 종강이야!','Congrats, the semester is over!','恭喜，结课啦！','おめでとう、学期終了だよ！'],
- freedom:['공부에서 해방!','Freedom from studying!','终于不用学习啦！','勉強から解放！'],
+ clear:['종강이다!!!!!!','Semester is over!!!!!!','结课啦!!!!!!','学期終了だ!!!!!!'],
+ freedom:['종강이다!!!!!!','Semester is over!!!!!!','结课啦!!!!!!','学期終了だ!!!!!!'],
  cleared:['모든 건물을 완료했어요!','All buildings cleared!','所有建筑已完成！','すべての建物をクリア！'],
  next:['CLEAR! 다음 건물을 선택해 보세요.','CLEAR! Choose another building.','CLEAR！选择另一栋建筑吧。','CLEAR！次の建物を選ぼう。'],
  finale:['종강 축하 화면','Semester-end celebration','结课庆祝画面','学期終了のお祝い'],

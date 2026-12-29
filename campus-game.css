@@ -91,7 +91,7 @@
 .break-game .game-punch-control img{width:32px;height:27px;object-fit:contain;mix-blend-mode:screen;filter:invert(1)}
 .break-game .game-punch-control:active{transform:translate(1px,1px);box-shadow:1px 1px 0 #aaa}
 .break-game .game-punch-control:disabled{cursor:default;opacity:.65}
-.break-game .game-clear .game-mascot{width:clamp(155px,38vw,270px);filter:none;mix-blend-mode:multiply}
+.break-game .game-clear .game-mascot{width:clamp(155px,38vw,270px);filter:none;mix-blend-mode:normal}
 .break-game .game-clear:not(.all-clear) .game-mascot{width:clamp(140px,30vw,220px)}
 .break-game .game-clear.all-clear{background:radial-gradient(ellipse,#fff 30%,#eaf7ed 75%,#ddece1 100%)}
 .break-game .game-clear.all-clear .game-cleared-title{color:#17543b;font-size:clamp(1.4rem,5vw,2.2rem)}
