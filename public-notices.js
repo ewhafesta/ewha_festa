@@ -5,6 +5,7 @@
   const SUPABASE_KEY = "sb_publishable_WlwaAq0GdR9GWz21lwTMJw_2u8bWki9";
   const $ = id=>document.getElementById(id);
   const categories = ["전체",...EwhaCategories.values];
+  const refreshStyle=document.createElement('style');refreshStyle.textContent='.notice-refresh-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 14px}.notice-refresh-button{font:inherit;font-size:.88rem;border:1px solid #82aa99;border-radius:999px;padding:6px 12px;background:#edf8f1;color:#174f39;cursor:pointer}.notice-refresh-button:disabled{opacity:.6;cursor:wait}.notice-refresh-status{font-size:.78rem;color:#536b60}';document.head.append(refreshStyle);
   const NEW_WINDOW_MS=7*24*60*60*1000;
   const PAGE_SIZE=10;
   const METADATA_BATCH=250;
@@ -166,29 +167,33 @@
       current=currentCategory();page=currentPage();updateFilters();render();
     });
     render();
-    try{
-      // The database sorts by its increasing identity, not the editable
-      // event date. Keyset pagination prevents the default 1000-row cap.
-      let lastId=null;
-      const seen=new Set();
-      for(;;){
-        const options={select:"id,type,title,date,created_at,is_pinned",order:"id.desc",limit:String(METADATA_BATCH)};
-        if(lastId!==null)options.id="lt."+lastId;
-        const rows=await queryPosts(options);
-        for(const post of rows){
-          const id=String(post.id);
-          if(!validPostId(id)||seen.has(id))continue;
-          seen.add(id);
-          posts.push({id,type:String(post.type??""),title:String(post.title??"제목 없음"),date:post.date,created_at:post.created_at,is_pinned:post.is_pinned===true});
+    const tools=document.createElement('div');tools.className='notice-refresh-tools';
+    const refreshButton=el('button','↻ 새로고침',tools,'notice-refresh-button');refreshButton.type='button';refreshButton.setAttribute('aria-label','소식 새로고침');
+    const refreshStatus=el('small','',tools,'notice-refresh-status');refreshStatus.setAttribute('role','status');
+    $('news-title')?.insertAdjacentElement('afterend',tools);
+    let busy=false,loaded=false;
+    async function refreshList(manual=false){
+      if(busy)return;busy=true;refreshButton.disabled=true;
+      if(manual)refreshStatus.textContent='확인 중…';
+      try{
+        const fresh=[],seen=new Set();let lastId=null;
+        for(;;){
+          const options={select:'id,type,title,date,created_at,is_pinned',order:'id.desc',limit:String(METADATA_BATCH)};
+          if(lastId!==null)options.id='lt.'+lastId;
+          const rows=await queryPosts(options);
+          for(const post of rows){const id=String(post.id);if(!validPostId(id)||seen.has(id))continue;seen.add(id);fresh.push({id,type:String(post.type??''),title:String(post.title??'제목 없음'),date:post.date,created_at:post.created_at,is_pinned:post.is_pinned===true})}
+          if(rows.length<METADATA_BATCH)break;
+          const next=String(rows[rows.length-1]?.id??'');if(!validPostId(next)||next===lastId)break;lastId=next;
         }
-        if(rows.length<METADATA_BATCH)break;
-        const next=String(rows[rows.length-1]?.id??"");
-        if(!validPostId(next)||next===lastId)break;
-        lastId=next;
-      }
-      state="ready";
-    }catch(error){console.warn("Unable to load public notices",error);state="error";}
-    render();
+        if(!loaded||JSON.stringify(fresh)!==JSON.stringify(posts)){posts=fresh;state='ready';loaded=true;render()}
+        refreshStatus.textContent='최종 확인 '+new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit'}).format(new Date());
+      }catch(error){console.warn('Unable to refresh notices',error);if(!loaded){state='error';render()}refreshStatus.textContent='갱신 실패 · 다시 시도해 주세요.'}
+      finally{busy=false;refreshButton.disabled=false}
+    }
+    refreshButton.onclick=()=>refreshList(true);
+    const auto=()=>{if(!document.hidden)refreshList()};
+    setInterval(auto,30000);document.addEventListener('visibilitychange',auto);window.addEventListener('online',auto);
+    refreshList();
   }
   function safeLink(value){
     try{const url=new URL(String(value));return ["https:","http:"].includes(url.protocol)?url.href:"";}catch{return "";}
@@ -202,11 +207,13 @@
       .map(item=>({url:safeLink(item.url),label:safeLinkLabel(item.label)}))
       .filter(item=>item.url);
   }
-  async function startDetail(){
+  let detailStamp=null;
+  async function loadDetail(){
     const category=currentCategory(), requested=new URLSearchParams(location.search).get("id");
     $("back-to-notices").href=listHref(category,currentPage());
     const status=$("notice-status"),article=$("notice-article");
     function unavailable(message){
+      detailStamp=null;
       status.textContent=message;
       status.hidden=false;
       article.hidden=true;
@@ -215,7 +222,11 @@
     try{
       const rows=await queryPosts({select:"id,type,date,title,body,link,link_label,extra_links,is_pinned",id:"eq."+requested,limit:"1"});
       if(!rows.length){unavailable("삭제되었거나 공개되지 않은 소식입니다.");return;}
-      const p=rows[0],title=String(p.title??"제목 없음");
+      const p=rows[0],stamp=JSON.stringify(p);
+      if(stamp===detailStamp&&!article.hidden)return;
+      detailStamp=stamp;
+      const title=String(p.title??"제목 없음");
+      $("notice-links").replaceChildren();$("notice-date").hidden=true;$("notice-body").replaceChildren();
       document.title=title+" | 해방이화 축제준비위원회";
       $("notice-title").textContent=title;
       $("notice-category").textContent=EwhaCategories.forPost(p);
@@ -241,6 +252,18 @@
       status.hidden=true;
       article.hidden=false;
     }catch(error){console.warn("Unable to open public notice",error);unavailable("소식을 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.");}
+  }
+  let detailBusy=false,detailTools;
+  async function startDetail(){
+    if(!detailTools){
+      detailTools=document.createElement('div');detailTools.className='notice-refresh-tools';
+      const button=el('button','↻ 새로고침',detailTools,'notice-refresh-button');button.type='button';button.setAttribute('aria-label','공지 상세 새로고침');
+      const status=el('small','',detailTools,'notice-refresh-status');status.setAttribute('role','status');
+      $('notice-status').insertAdjacentElement('beforebegin',detailTools);
+      const run=async manual=>{if(detailBusy)return;detailBusy=true;button.disabled=true;try{await loadDetail();if(manual)status.textContent=detailStamp?'최신 내용 확인 완료':'소식을 확인해 주세요.'}finally{detailBusy=false;button.disabled=false}};
+      button.onclick=()=>run(true);const auto=()=>{if(!document.hidden)run(false)};setInterval(auto,30000);document.addEventListener('visibilitychange',auto);window.addEventListener('online',auto);
+      await run(false);
+    }
   }
   window.EwhaPublicNotices=Object.freeze({startList,startDetail});
 })();
