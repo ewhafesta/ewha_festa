@@ -6,6 +6,8 @@
   const $ = id=>document.getElementById(id);
   const categories = ["전체",...EwhaCategories.values];
   const NEW_WINDOW_MS=7*24*60*60*1000;
+  const PAGE_SIZE=10;
+  const METADATA_BATCH=250;
   const koreanDate = new Intl.DateTimeFormat("en-CA",{
     timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"
   });
@@ -30,15 +32,22 @@
   }
   const validCategory = category=>categories.includes(category)?category:"전체";
   const currentCategory = ()=>validCategory(new URLSearchParams(location.search).get("category"));
+  const validPage = value=>{
+    const n=Number(value);
+    return Number.isSafeInteger(n)&&n>0?n:1;
+  };
+  const currentPage=()=>validPage(new URLSearchParams(location.search).get("page"));
   const validPostId = value=>/^[1-9][0-9]{0,18}$/.test(String(value??""));
-  function listHref(category){
+  function listHref(category,page=1){
     const query=new URLSearchParams();
     if(validCategory(category)!=="전체")query.set("category",category);
+    if(validPage(page)>1)query.set("page",String(validPage(page)));
     return "./"+(query.size?"?"+query.toString():"")+"#news";
   }
-  function detailHref(id,category){
+  function detailHref(id,category,page=1){
     const query=new URLSearchParams({id:String(id)});
     if(validCategory(category)!=="전체")query.set("category",category);
+    if(validPage(page)>1)query.set("page",String(validPage(page)));
     return "./notice.html?"+query.toString();
   }
   function el(tag,text,parent,className){
@@ -60,25 +69,66 @@
     return data;
   }
   async function startList(){
-    let posts=[], current=currentCategory(), state="loading";
-    const box=$("posts"), filters=$("filters");
+    // Fetch title/date/category metadata only, in bounded batches. The local
+    // category mapping also handles legacy notices whose type predates 2027.
+    let posts=[],current=currentCategory(),page=currentPage(),state="loading";
+    const box=$("posts"),filters=$("filters"),pagination=$("news-pagination");
+    function syncUrl(push=false){
+      const url=new URL(location.href);
+      if(current==="전체")url.searchParams.delete("category");else url.searchParams.set("category",current);
+      if(page===1)url.searchParams.delete("page");else url.searchParams.set("page",String(page));
+      url.hash="news";
+      history[push?"pushState":"replaceState"](null,"",url);
+    }
+    function updateFilters(){
+      [...filters.children].forEach(item=>item.setAttribute("aria-pressed",String(item.textContent===current)));
+    }
+    function showPage(n,focusPage=false){
+      if(n===page)return;
+      page=n;syncUrl(true);render();
+      if(focusPage)pagination.querySelector('[aria-current="page"]')?.focus({preventScroll:true});
+      $("news")?.scrollIntoView({block:"start",behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});
+    }
+    function renderPages(total){
+      pagination.hidden=false;
+      const all=el("div",null,pagination,"pagination-controls");
+      function control(text,n,label,disabled=false){
+        const b=el("button",text,all,"page-button");b.type="button";
+        b.disabled=disabled;b.setAttribute("aria-label",label);
+        b.onclick=()=>showPage(n,true);return b;
+      }
+      control("‹ 이전",page-1,"이전 페이지",page===1);
+      const display=new Set([1,total]);
+      for(let n=Math.max(1,page-1);n<=Math.min(total,page+1);n++)display.add(n);
+      if(total<=5)for(let n=1;n<=total;n++)display.add(n);
+      let prev=0;
+      [...display].sort((a,b)=>a-b).forEach(n=>{
+        if(prev&&n>prev+1)el("span","…",all,"pagination-ellipsis").setAttribute("aria-hidden","true");
+        const b=control(String(n),n,n+" 페이지");
+        if(n===page)b.setAttribute("aria-current","page");
+        prev=n;
+      });
+      control("다음 ›",page+1,"다음 페이지",page===total);
+    }
     function render(){
-      box.replaceChildren();
+      box.replaceChildren();pagination.replaceChildren();pagination.hidden=true;
       box.setAttribute("aria-busy",String(state==="loading"));
       if(state==="loading"){el("p","소식을 불러오고 있어요.",box);return;}
       if(state==="error"){el("p","소식을 불러오지 못했습니다. 잠시 후 새로고침해 주세요.",box);return;}
       const list=posts.filter(post=>current==="전체"||EwhaCategories.forPost(post)===current);
+      const total=Math.max(1,Math.ceil(list.length/PAGE_SIZE)),clamped=Math.min(page,total);
+      if(clamped!==page){page=clamped;syncUrl();}
       if(!list.length){el("p","아직 올라온 소식이 없어요.",box);return;}
       const items=el("ul",null,box,"notice-list");
-      list.forEach((post,index)=>{
+      list.slice((page-1)*PAGE_SIZE,page*PAGE_SIZE).forEach((post,index)=>{
         const li=el("li",null,items);
         const link=el("a",null,li,"notice-list-link");
-        link.href=detailHref(post.id,current);
+        link.href=detailHref(post.id,current,page);
         const marker=el("span",null,link,"notice-list-marker");
         if(isRecent(post)){
           const badge=el("span","NEW",marker,"notice-new-badge");
           badge.setAttribute("aria-label","최근 7일 이내 등록");
-        }else if(index===0){
+        }else if(page===1&&index===0){
           el("span","최신",marker,"notice-new-badge notice-latest-badge");
         }else{
           const dot=el("span",null,marker,"notice-old-dot");
@@ -95,27 +145,42 @@
         const arrow=el("span",null,link,"notice-list-arrow");
         arrow.setAttribute("aria-hidden","true");
       });
+      renderPages(total);
     }
     categories.forEach(category=>{
       const button=el("button",category,filters);
       button.type="button";
       button.setAttribute("aria-pressed",String(category===current));
       button.onclick=()=>{
-        current=category;
-        [...filters.children].forEach(item=>item.setAttribute("aria-pressed",String(item===button)));
-        // Keep the selected festival when returning from a detail page or reloading the board.
-        const url=new URL(location.href);
-        if(current==="전체")url.searchParams.delete("category");else url.searchParams.set("category",current);
-        url.hash="news";history.replaceState(null,"",url);
-        render();
+        if(current===category&&page===1)return;
+        current=category;page=1;
+        updateFilters();syncUrl(true);render();
       };
+    });
+    window.addEventListener("popstate",()=>{
+      current=currentCategory();page=currentPage();updateFilters();render();
     });
     render();
     try{
-      // posts.id is an ALWAYS-generated increasing PostgreSQL identity.
-      // Sort in the database by the insertion sequence, not the editable display date.
-      const rows=await queryPosts({select:"id,type,title,date,created_at",order:"id.desc"});
-      posts=rows.filter(post=>validPostId(post.id)).map(post=>({id:String(post.id),type:String(post.type??""),title:String(post.title??"제목 없음"),date:post.date,created_at:post.created_at}));
+      // The database sorts by its increasing identity, not the editable
+      // event date. Keyset pagination prevents the default 1000-row cap.
+      let lastId=null;
+      const seen=new Set();
+      for(;;){
+        const options={select:"id,type,title,date,created_at",order:"id.desc",limit:String(METADATA_BATCH)};
+        if(lastId!==null)options.id="lt."+lastId;
+        const rows=await queryPosts(options);
+        for(const post of rows){
+          const id=String(post.id);
+          if(!validPostId(id)||seen.has(id))continue;
+          seen.add(id);
+          posts.push({id,type:String(post.type??""),title:String(post.title??"제목 없음"),date:post.date,created_at:post.created_at});
+        }
+        if(rows.length<METADATA_BATCH)break;
+        const next=String(rows[rows.length-1]?.id??"");
+        if(!validPostId(next)||next===lastId)break;
+        lastId=next;
+      }
       state="ready";
     }catch(error){console.warn("Unable to load public notices",error);state="error";}
     render();
@@ -134,7 +199,7 @@
   }
   async function startDetail(){
     const category=currentCategory(), requested=new URLSearchParams(location.search).get("id");
-    $("back-to-notices").href=listHref(category);
+    $("back-to-notices").href=listHref(category,currentPage());
     const status=$("notice-status"),article=$("notice-article");
     function unavailable(message){
       status.textContent=message;
