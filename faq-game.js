@@ -1,6 +1,6 @@
 (function(){
 "use strict";
-const css="\n.faq-section,.break-game{max-width:1100px;margin:0 auto;padding:52px 24px;color:#173d30;scroll-margin-top:80px}\n.faq-section h2,.break-game h2{margin:0 0 14px}.faq-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}\n.faq-refresh,.game-sound{font:inherit;font-size:.9rem;border:1px solid #85a99a;border-radius:999px;background:#f5fff7;color:#174f40;padding:7px 13px;cursor:pointer}\n.faq-list{display:grid;gap:10px}.faq-item{border:1px solid #b5d5c3;border-radius:16px;background:#fbfffb;overflow:hidden}.faq-item summary{display:flex;align-items:center;gap:12px;cursor:pointer;padding:16px 18px;list-style:none;font-weight:650}.faq-item summary::-webkit-details-marker{display:none}.faq-item summary::after{content:'+';margin-left:auto;font-size:1.35rem}.faq-item[open] summary::after{content:'−'}\n.faq-q{display:grid;place-items:center;flex:none;background:#247657;color:white;border-radius:50%;width:30px;height:30px;font-weight:800}.faq-answer{padding:8px 20px 20px;overflow-wrap:anywhere}.faq-answer img,.faq-answer video{max-width:100%;height:auto;border-radius:10px}.faq-answer .rich-body{white-space:pre-wrap}.faq-status,.game-status{font-size:.88rem;color:#52695d}.faq-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}\n.game-card{border:1px solid #b9d9c6;border-radius:24px;background:linear-gradient(150deg,#effcf3,#f3f4ff);padding:clamp(16px,4vw,30px)}.game-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.game-stats{display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:650}.game-stats span{background:#fff9;padding:6px 12px;border-radius:20px}.game-level{margin:18px 0 8px;font-size:1.15rem;font-weight:750}.game-target{display:block;position:relative;overflow:hidden;width:100%;border:1px solid #b7d4cb;border-radius:18px;background:linear-gradient(#dbf4ff 0%,#f3fcff 78%,#d5ebd9 78%);cursor:pointer;padding:0;touch-action:manipulation;user-select:none}.game-target:disabled{cursor:wait}.game-target svg{display:block;width:100%;height:auto;max-height:360px}.game-target:focus-visible,.faq-item summary:focus-visible{outline:3px solid #398c6b;outline-offset:3px}.game-building{transform-origin:50% 90%;transition:opacity .18s}.game-target.is-hit .game-building{animation:building-bump .18s ease-out}.game-target.is-hit::after{content:'◌  ○  ◦';position:absolute;left:50%;top:25%;color:#46a7c8;font-size:clamp(20px,5vw,42px);text-shadow:0 0 8px white;pointer-events:none;animation:bubble-pop .28s ease-out both}\n@keyframes building-bump{35%{transform:scale(.97,1.02) rotate(-1deg)}70%{transform:rotate(1deg)}}@keyframes bubble-pop{from{opacity:1;transform:translate(-50%,0) scale(.7)}to{opacity:0;transform:translate(-50%,-45px) scale(1.3)}}\n.game-progress{width:100%;height:14px;accent-color:#31845e;margin-top:12px}.game-progress-label{display:flex;justify-content:space-between;font-size:.88rem;color:#395b4b}.game-instruction{margin:9px 0 0;text-align:center;font-size:.9rem}.game-sound[aria-pressed=false]{background:#fff;color:#52695d}.game-status{min-height:1.4em;margin:8px 0 0}\n@media(prefers-reduced-motion:reduce){.game-target.is-hit .game-building,.game-target.is-hit::after{animation:none}}\n";
+const css="\n.faq-section,.break-game{max-width:1100px;margin:0 auto;padding:52px 24px;color:#173d30;scroll-margin-top:80px}\n.faq-section h2,.break-game h2{margin:0 0 14px}.faq-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}\n.faq-refresh,.game-sound{font:inherit;font-size:.9rem;border:1px solid #85a99a;border-radius:999px;background:#f5fff7;color:#174f40;padding:7px 13px;cursor:pointer}\n.faq-list{display:grid;gap:10px}.faq-item{border:1px solid #b5d5c3;border-radius:16px;background:#fbfffb;overflow:hidden}.faq-item summary{display:flex;align-items:center;gap:12px;cursor:pointer;padding:16px 18px;list-style:none;font-weight:650}.faq-item summary::-webkit-details-marker{display:none}.faq-item summary::after{content:'+';margin-left:auto;font-size:1.35rem}.faq-item[open] summary::after{content:'−'}\n.faq-q{display:grid;place-items:center;flex:none;background:#247657;color:white;border-radius:50%;width:30px;height:30px;font-weight:800}.faq-answer{padding:8px 20px 20px;overflow-wrap:anywhere}.faq-answer img,.faq-answer video{max-width:100%;height:auto;border-radius:10px}.faq-answer .rich-body{white-space:pre-wrap}.faq-status,.game-status{font-size:.88rem;color:#52695d}.faq-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}\n";
 
 const URL='https://rmjwvfbhtesmhgmsgzeg.supabase.co';
 const KEY='sb_publishable_WlwaAq0GdR9GWz21lwTMJw_2u8bWki9';
@@ -35,48 +35,112 @@ async function loadFaq(manual=false){if(faqBusy)return;faqBusy=true;refresh.disa
   if(stamp!==lastFaq){lastFaq=stamp;renderFaq(rows);}faqStatus.textContent=rows.length?(manual?'최신 FAQ를 확인했습니다.':''):'아직 등록된 질문이 없습니다.';
  }catch{faqStatus.textContent='FAQ를 불러오지 못했습니다. 다시 시도해 주세요.';}finally{faqBusy=false;refresh.disabled=false;}}
 refresh.onclick=()=>loadFaq(true);loadFaq();setInterval(()=>{if(!document.hidden)loadFaq();},45000);
-const game=el('section','break-game');game.id='campus-game';game.setAttribute('aria-labelledby','game-title');
+const cssLink=el('link');cssLink.rel='stylesheet';cssLink.href='./campus-game.css?v=1';document.head.append(cssLink);
+const game=el('section','break-game');game.id='campus-game';game.setAttribute('aria-labelledby','game-title');game.setAttribute('data-i18n-skip','');
 const gameTitle=el('h2','','쉬어가는 코너 · 학교 부수기');gameTitle.id='game-title';
-const card=el('div','game-card'),top=el('div','game-top'),stats=el('div','game-stats'),active=el('span','','참여 중 · …'),hitsLabel=el('span','','총 클릭 · …');stats.append(active,hitsLabel);
+const card=el('div','game-card'),top=el('div','game-top'),stats=el('div','game-stats'),active=el('span'),hitsLabel=el('span');stats.append(active,hitsLabel);
 const sound=el('button','game-sound');sound.type='button';top.append(stats,sound);
-const level=el('p','game-level','건물 정보를 불러오고 있어요.');
+const level=el('div','game-level'),stageNumber=el('span','game-number'),stageName=el('span');level.append(stageNumber,stageName);
 const target=el('button','game-target');target.type='button';target.disabled=true;
-const progress=el('progress','game-progress');progress.max=50;progress.value=0;progress.setAttribute('aria-label','건물 진행률');
-const progressLabel=el('div','game-progress-label'),counter=el('span','','0 / 50'),roundLabel=el('span','','1라운드');progressLabel.append(counter,roundLabel);
-const instruction=el('p','game-instruction','건물을 눌러 비눗방울을 터뜨려요! 50번마다 다음 건물로 이동합니다.');
-const status=el('p','game-status');status.setAttribute('role','status');card.append(top,level,target,progress,progressLabel,instruction,status);game.append(gameTitle,card);contact.before(game);
-const buildings=['대강당','ECC','학생문화관','학관','약학관','포스코관','종합과학관','산학협력관','법학관','중앙도서관','헬렌관','조형예술대학','체육관'];
-const colors=['#d7ac86','#91b5bd','#d4a9a1','#c5ad8f','#9fb7a5','#9baebf','#a9b6c8','#b6b1cf','#c3a993','#d7bd92','#c6a3b2','#c4afce','#91b5a6'];
-function art(i,damage){const color=colors[i],low=80+Math.floor(damage/10)*9;let windows='';const floors=i===0?2:3+(i%3),cols=i===1?8:5+(i%3);
- const left=75+(i%2)*10,width=450-(i%2)*20,base=264,top=base-floors*29-26;
- for(let r=0;r<floors;r++)for(let c=0;c<cols;c++){const x=left+16+c*(width-32)/cols,y=top+15+r*29;windows+='<rect x="'+x+'" y="'+y+'" width="'+((width-32)/cols-9)+'" height="17" rx="3" fill="#658b99" opacity=".82"/><path d="M'+(x+4)+' '+(y+4)+'h9" stroke="#d9f5ff" stroke-width="2"/>';}
- const roof=i%3===0?'<path d="M'+(left-12)+' '+top+' L'+(left+width/2)+' '+(top-30)+' L'+(left+width+12)+' '+top+'Z" fill="#658478"/>':i%3===1?'<path d="M'+(left-12)+' '+top+' Q'+(left+width/2)+' '+(top-35)+' '+(left+width+12)+' '+top+'Z" fill="#7097a1"/>':'<rect x="'+(left-8)+'" y="'+(top-12)+'" width="'+(width+16)+'" height="14" rx="3" fill="#728d83"/>';
- let cracks='';if(damage>=10)cracks='<path d="M'+(left+width*.7)+' '+top+' l-12 20 13 10 -18 24 9 13" fill="none" stroke="#69574e" stroke-width="4" stroke-linecap="round"/>';
- if(damage>=25)cracks+='<path d="M'+(left+width*.25)+' '+(top+12)+' l15 21 -11 16 17 23 -8 18" fill="none" stroke="#69574e" stroke-width="4"/>';
- if(damage>=40)cracks+='<path d="M'+(left+width*.5)+' '+top+' l9 18 -13 18 15 20" fill="none" stroke="#69574e" stroke-width="5"/>';
- let rubble='';for(let j=0;j<Math.floor(damage/5);j++){const x=65+(j*67+i*19)%470,y=271+(j*13)%15;rubble+='<rect x="'+x+'" y="'+y+'" width="14" height="8" rx="2" fill="'+color+'" transform="rotate('+(j%2?18:-15)+' '+x+' '+y+')"/>';}
- const cut=top-35+(damage/50)*(base-top+35)*.94;
- return '<svg viewBox="0 0 600 300" aria-hidden="true"><circle cx="510" cy="46" r="22" fill="#fff3bd"/><g fill="#fff" opacity=".9"><ellipse cx="75" cy="52" rx="34" ry="10"/><circle cx="70" cy="44" r="13"/><ellipse cx="375" cy="38" rx="28" ry="8"/></g><path d="M0 265 Q140 250 300 265 T600 263 V300 H0Z" fill="#a5cfad"/><defs><clipPath id="game-building-cut"><path d="M0 '+cut+' L150 '+(cut+5)+' L230 '+(cut-5)+' L340 '+(cut+7)+' L440 '+(cut-4)+' L600 '+cut+' V300 H0Z"/></clipPath></defs><g class="game-building" clip-path="url(#game-building-cut)"><rect x="'+left+'" y="'+top+'" width="'+width+'" height="'+(base-top)+'" rx="5" fill="'+color+'" stroke="#6f8179" stroke-width="2"/>'+roof+windows+'<rect x="282" y="239" width="36" height="25" rx="3" fill="#688477"/>'+cracks+'</g>'+rubble+'</svg>';
-}
+const scene=el('span','game-scene'),building=el('img','game-building-art');building.alt='';building.draggable=false;scene.append(building);
+const cr=document.createElementNS('http://www.w3.org/2000/svg','svg');cr.setAttribute('class','game-cracks');cr.setAttribute('viewBox','0 0 480 300');cr.setAttribute('preserveAspectRatio','xMidYMid meet');cr.setAttribute('aria-hidden','true');
+// Pure comic-style decorative marks, progressively revealed over every illustration.
+const crackPaths=[
+ ['M172 103l12 13-6 11 14 15-5 15 16 15',.035,.36],
+ ['M310 112l-15 10 6 15-18 17 10 12-11 18',.14,.53],
+ ['M245 79l-8 16 13 12-7 19 12 17-10 18',.23,.69],
+ ['M118 155l19-6 15 12-4 14 18 12-3 24',.34,.8],
+ ['M330 154l-16 14 8 11-16 7-7 22 5 13',.42,.88],
+ ['M210 192l11-16-18-11-11-23',.47,.92],
+ ['M259 150l18-6 6-17 18-5',.54,.96],
+ ['M183 211l11-14 18 8 10-9 21 8 9-12',.65,.99],
+ ['M288 207l-14-10-10 9-13-7-12 14',.74,1]
+];
+const paths=crackPaths.map(([d,start,end],i)=>{const p=document.createElementNS(cr.namespaceURI,'path');p.setAttribute('d',d);p.setAttribute('pathLength','100');if(i>4)p.setAttribute('class','minor');cr.append(p);return {p,start,end};});scene.append(cr);
+const flash=el('span','game-click-flash'),dust=el('img','game-dust'),collapseCallout=el('span','game-collapse-callout');dust.alt='';dust.src='./campus-comic-dust.webp';flash.setAttribute('aria-hidden','true');collapseCallout.setAttribute('aria-hidden','true');target.append(scene,dust,flash,collapseCallout);
+const stageUI=el('div','game-stage-ui'),progress=el('progress','game-progress');progress.max=1;progress.value=0;
+const progressLabel=el('div','game-progress-label'),counter=el('span'),damageLabel=el('span','game-damage-label');progressLabel.append(counter,damageLabel);stageUI.append(progress,progressLabel);
+const clear=el('div','game-clear');clear.hidden=true;const celebration=el('div','game-celebration'),clearedTitle=el('span','game-cleared-title','ALL CLEAR!'),speech=el('div','game-speech'),mascot=el('img','game-mascot');mascot.src='./hwaryeong.webp';mascot.alt='화령이';celebration.append(clearedTitle,speech,mascot);clear.append(celebration);
+const instruction=el('p','game-instruction'),status=el('p','game-status');status.setAttribute('role','status');status.setAttribute('aria-live','polite');
+const overall=el('div','game-overall'),overallSummary=el('strong'),overallTotal=el('span'),overallProgress=el('progress','game-progress'),route=el('div','game-route');overall.append(overallSummary,overallTotal,overallProgress,route);
+const roster=el('details','game-roster'),rosterTitle=el('summary'),rosterList=el('ul');roster.append(rosterTitle,rosterList);
+card.append(top,level,target,stageUI,clear,instruction,status,overall,roster);game.append(gameTitle,card);contact.before(game);
+// [Korean, English, Chinese, Japanese], game-only targets; not actual engineering characteristics.
+const buildings=[
+ {names:['대강당','Welch-Ryang Auditorium','大讲堂','大講堂'],hp:10000},
+ {names:['ECC','ECC','ECC','ECC'],hp:15000},
+ {names:['학생문화관','Student Union','学生文化馆','学生文化館'],hp:8500},
+ {names:['학관','Hakgwan','学馆','学館'],hp:11000},
+ {names:['약학관 A동','Pharmacy A','药学馆 A栋','薬学館 A棟'],hp:8000},
+ {names:['이화·포스코관','Ewha-POSCO Hall','梨花·浦项馆','梨花・ポスコ館'],hp:11000},
+ {names:['종합과학관 A동','Science Building A','综合科学馆 A栋','総合科学館 A棟'],hp:12000},
+ {names:['산학협력관','Research & Industry Hall','产学合作馆','産学協力館'],hp:10500},
+ {names:['법학관','Law Hall','法学馆','法学館'],hp:8500},
+ {names:['중앙도서관','Central Library','中央图书馆','中央図書館'],hp:12000},
+ {names:['헬렌관','Helen Hall','海伦馆','ヘレン館'],hp:7500},
+ {names:['조형예술관 A동','Fine Arts A','造型艺术馆 A栋','造形芸術館 A棟'],hp:8500},
+ {names:['체육관 A동','Gymnasium A','体育馆 A栋','体育館 A棟'],hp:6500}
+];
+const goal=buildings.reduce((n,b)=>n+b.hp,0);overallProgress.max=goal;overallProgress.value=0;
+const locales=['ko','en','zh-CN','ja'];
+const L={
+ title:['쉬어가는 코너 · 학교 부수기','Break time · Campus click game','休息时间 · 校园点击游戏','ひと休み · キャンパスクリックゲーム'],
+ loading:['건물 정보를 불러오고 있어요.','Loading building information…','正在加载建筑信息…','建物情報を読み込み中です。'],
+ active:['참여 중','Active now','当前参与','参加中'],hits:['공동 클릭','Shared clicks','共同点击','共同クリック'],
+ soundOn:['🔊 소리 켜짐','🔊 Sound on','🔊 声音开启','🔊 音あり'],soundOff:['🔇 소리 꺼짐','🔇 Sound off','🔇 声音关闭','🔇 消音'],
+ instruction:['건물을 터치해 함께 클릭 수를 모아요! 모든 참여자의 클릭이 합산됩니다.','Tap the comic building! Everyone’s clicks count toward the shared goal.','点击漫画建筑！所有人的点击数将一起累计。','漫画の建物をタップ！みんなのクリック数が合算されます。'],
+ complete:['완료','Cleared','已完成','クリア'],overall:['전체 진행률','Overall progress','总进度','全体進捗'],
+ roster:['건물 목록 · 목표 클릭 수','Buildings · click goals','建筑列表 · 目标点击数','建物一覧・目標クリック数'],
+ target:['누르기','Tap building','点击建筑','建物をタップ'],
+ progress:['건물 진행률','Building progress','建筑进度','建物進捗'],
+ dmg:['균열 진행','Damage','裂纹进度','ひび割れ進捗'],
+ hit:['콕!','TAP!','点！','ポン！'],collapse:['와르르!','CRUMBLE!','哗啦！','ガラガラ！'],
+ clear:['축하해, 종강이야!','Congrats, the semester is over!','恭喜，结课啦！','おめでとう、学期終了だよ！'],
+ cleared:['모든 건물을 완료했어요!','All buildings cleared!','所有建筑已完成！','すべての建物をクリア！'],
+ next:['건물 완료! 다음 건물로 이동해요.','Building cleared! Moving to the next one.','建筑完成！进入下一栋。','建物クリア！次の建物へ。'],
+ slow:['잠시 천천히 눌러 주세요.','Please tap a little more slowly.','请稍慢一点。','少しゆっくりタップしてください。'],
+ queue:['저장 중입니다. 잠시 기다려 주세요.','Saving your clicks…','正在保存点击…','クリックを保存中です。'],
+ offline:['연결을 확인하고 있어요. 다시 시도해 주세요.','Checking the connection. Please try again.','请检查网络连接后重试。','接続を確認しています。再試行してください。'],
+ failed:['클릭을 저장하지 못했습니다. 다시 시도해 주세요.','Could not save the click. Please try again.','点击保存失败，请重试。','クリックを保存できませんでした。再試行してください。'],
+ intact:['아직 멀쩡해요','Intact','完好','無傷'],
+ mascot:['화령이','Hwaryeong','花灵','ファリョン']
+};
+function langIndex(){return Math.max(0,locales.indexOf(document.documentElement.lang));}
+function tr(k){return L[k][langIndex()];}
+function fmt(n){return n.toLocaleString(locales[langIndex()]);}
+function label(i){return buildings[i].names[langIndex()];}
+function locate(hits){let offset=Math.max(0,hits);for(let i=0;i<buildings.length;i++){if(offset<buildings[i].hp)return {index:i,damage:offset};offset-=buildings[i].hp;}return {index:buildings.length,damage:0};}
+const routeMarks=buildings.map((b,i)=>{const mark=el('i','',String(i+1));route.append(mark);return mark;});
+const rosterRows=buildings.map((b,i)=>{const li=el('li'),n=el('span'),hp=el('span');li.append(n,hp);rosterList.append(li);return {li,n,hp};});
 let session;try{session=sessionStorage.getItem('ewha-game-session');if(!session){session=crypto.randomUUID();sessionStorage.setItem('ewha-game-session',session);}}catch{session=crypto.randomUUID();}
-let total=null,activeCount=0,pending=0,pumping=false,inView=false,previousLevel=-1,audio,soundOn=true;
+let total=null,activeCount=0,pending=0,pumping=false,inView=false,shown=-1,transition=false,audio,soundOn=true,statusKey='',tapTimer=0,connectionFailed=false;
 try{soundOn=localStorage.getItem('ewha-game-sound')!=='off';}catch{}
-function soundLabel(){sound.textContent=soundOn?'🔊 소리 켜짐':'🔇 소리 꺼짐';sound.setAttribute('aria-pressed',String(soundOn));}
-sound.onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('ewha-game-sound',soundOn?'on':'off');}catch{}soundLabel();};soundLabel();
-function bubble(){if(!soundOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=audio||new AC();if(audio.state==='suspended')audio.resume().catch(()=>{});const t=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.setValueAtTime(520,t);osc.frequency.exponentialRampToValueAtTime(1150,t+.07);osc.frequency.exponentialRampToValueAtTime(420,t+.13);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.075,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+.15);osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.16);osc.onended=()=>{osc.disconnect();gain.disconnect();};}catch{}}
-function draw(){if(total===null)return;const stage=Math.floor(total/50)%buildings.length,damage=total%50;
- active.textContent='참여 중 · '+activeCount.toLocaleString('ko-KR');hitsLabel.textContent='총 클릭 · '+total.toLocaleString('ko-KR');
- levelText();target.innerHTML=art(stage,damage);target.setAttribute('aria-label',buildings[stage]+' 누르기');target.disabled=false;
- progress.value=damage;counter.textContent=damage+' / 50';roundLabel.textContent=(Math.floor(total/(50*buildings.length))+1)+'라운드';
- if(previousLevel>=0&&previousLevel!==stage)status.textContent=buildings[previousLevel]+' 완료! 다음 건물로 이동했어요.';previousLevel=stage;
- function levelText(){level.textContent='레벨 '+(stage+1)+' / '+buildings.length+' · '+buildings[stage];}
+function statusText(k=''){statusKey=k;status.textContent=k?tr(k):'';}
+function soundLabel(){sound.textContent=tr(soundOn?'soundOn':'soundOff');sound.setAttribute('aria-pressed',String(soundOn));}
+sound.onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('ewha-game-sound',soundOn?'on':'off');}catch{}soundLabel();};
+function bubble(){if(!soundOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=audio||new AC();if(audio.state==='suspended')audio.resume().catch(()=>{});const t=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();osc.type='triangle';osc.frequency.setValueAtTime(420,t);osc.frequency.exponentialRampToValueAtTime(720,t+.04);osc.frequency.exponentialRampToValueAtTime(230,t+.11);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.025,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+.12);osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.13);osc.onended=()=>{osc.disconnect();gain.disconnect();};}catch{}}
+function staticLabels(){gameTitle.textContent=tr('title');instruction.textContent=tr('instruction');rosterTitle.textContent=tr('roster');progress.setAttribute('aria-label',tr('progress'));overallProgress.setAttribute('aria-label',tr('overall'));flash.textContent=tr('hit');collapseCallout.textContent=tr('collapse');speech.textContent=tr('clear');mascot.alt=tr('mascot');soundLabel();statusText(statusKey);}
+function damageArt(ratio){for(const {p,start,end} of paths){const v=Math.max(0,Math.min(1,(ratio-start)/(end-start)));p.style.strokeDashoffset=100*(1-v);p.style.opacity=v>0?'1':'0';}
+ target.dataset.damage=ratio>=.86?'4':ratio>=.62?'3':ratio>=.35?'2':ratio>=.035?'1':'0';}
+function stageDisplay(index,damage){shown=index;const cleared=index>=buildings.length;clear.hidden=!cleared;target.hidden=cleared;target.disabled=cleared||transition||total===null;stageUI.hidden=cleared;
+ if(cleared){stageNumber.textContent='13 / 13';stageName.textContent=tr('cleared');return;}
+ if(building.dataset.index!==String(index)){building.dataset.index=String(index);building.src='./campus-comic-'+String(index+1).padStart(2,'0')+'.webp';let next=buildings[index+1];if(next){const preload=new Image();preload.src='./campus-comic-'+String(index+2).padStart(2,'0')+'.webp';}}
+ const b=buildings[index],ratio=damage/b.hp;stageNumber.textContent=String(index+1).padStart(2,'0')+' / '+buildings.length;stageName.textContent=label(index);target.setAttribute('aria-label',label(index)+' · '+tr('target'));progress.max=b.hp;progress.value=damage;counter.textContent=fmt(damage)+' / '+fmt(b.hp);damageLabel.textContent=tr('dmg')+' '+(ratio*100).toFixed(2)+'%';damageArt(ratio);
 }
-async function tick(hit){const r=await fetch(URL+'/rest/v1/rpc/festival_game_tick',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_session:session,p_hit:hit}),cache:'no-store'});if(!r.ok)throw Error('Game unavailable');const data=await r.json();if(!Number.isSafeInteger(data.hits))throw Error('Invalid game state');total=total===null?data.hits:Math.max(total,data.hits);activeCount=data.active;draw();return data;}
-let polling=false,connectionFailed=false;
-async function poll(){if(polling||document.hidden)return;polling=true;try{await tick(false);if(connectionFailed){status.textContent='';connectionFailed=false;}}catch{connectionFailed=true;status.textContent='연결을 확인하고 있어요. 다시 시도해 주세요.';}finally{polling=false;}}
-async function pump(){if(pumping)return;pumping=true;try{while(pending>0){pending--;try{const r=await tick(true);if(!r.accepted)status.textContent='잠시 천천히 눌러 주세요.';}catch{pending=0;status.textContent='클릭을 저장하지 못했습니다. 다시 시도해 주세요.';}if(pending)await new Promise(resolve=>setTimeout(resolve,150));}}finally{pumping=false;}}
-target.addEventListener('click',()=>{if(total===null)return;bubble();target.classList.remove('is-hit');void target.offsetWidth;target.classList.add('is-hit');if(pending<8)pending++;pump();});
-target.addEventListener('animationend',()=>target.classList.remove('is-hit'));
+function draw(){active.textContent=tr('active')+' · '+(total===null?'…':fmt(activeCount));hitsLabel.textContent=tr('hits')+' · '+(total===null?'…':fmt(total));
+ if(total===null){stageName.textContent=tr('loading');overallSummary.textContent=tr('overall');overallTotal.textContent='— / '+fmt(goal);return;}
+ const state=locate(total);overallSummary.textContent=tr('complete')+' '+Math.min(state.index,buildings.length)+' / '+buildings.length;overallTotal.textContent=fmt(Math.min(total,goal))+' / '+fmt(goal)+' · '+(Math.min(total,goal)/goal*100).toFixed(1)+'%';overallProgress.value=Math.min(total,goal);
+ for(let i=0;i<buildings.length;i++){const cls=i<state.index?'done':i===state.index?'current':'';routeMarks[i].className=cls;routeMarks[i].textContent=i<state.index?'✓':String(i+1);routeMarks[i].title=label(i)+' · '+fmt(buildings[i].hp);rosterRows[i].li.className=cls;rosterRows[i].n.textContent=(i<state.index?'✓ ':i===state.index?'▸ ':'')+label(i);rosterRows[i].hp.textContent=fmt(buildings[i].hp);}
+ if(transition)return;
+ if(shown>=0&&shown<buildings.length&&state.index>shown){transition=true;pending=0;target.disabled=true;clearTimeout(tapTimer);target.classList.remove('is-hit');progress.value=buildings[shown].hp;counter.textContent=fmt(buildings[shown].hp)+' / '+fmt(buildings[shown].hp);damageLabel.textContent=tr('dmg')+' 100%';damageArt(1);target.classList.add('is-collapsing');statusText('next');setTimeout(()=>{target.classList.remove('is-collapsing');transition=false;statusText(locate(total).index>=buildings.length?'cleared':'');draw();},1500);return;}
+ stageDisplay(state.index,state.damage);
+}
+staticLabels();draw();new MutationObserver(()=>{staticLabels();draw();}).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
+async function tick(hit){const r=await fetch(URL+'/rest/v1/rpc/festival_game_tick',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_session:session,p_hit:hit}),cache:'no-store'});if(!r.ok)throw Error('Game unavailable');const data=await r.json();if(!Number.isSafeInteger(data.hits)||data.hits<0)throw Error('Invalid game state');total=total===null?data.hits:Math.max(total,data.hits);activeCount=Number(data.active)||0;draw();return data;}
+let polling=false;
+async function poll(){if(polling||document.hidden)return;polling=true;try{await tick(false);if(connectionFailed){if(statusKey==='offline')statusText();connectionFailed=false;}}catch{connectionFailed=true;statusText('offline');}finally{polling=false;}}
+async function pump(){if(pumping)return;pumping=true;try{while(pending>0&&!transition&&total!==null&&total<goal){pending--;try{const r=await tick(true);if(!r.accepted&&total<goal&&!transition)statusText('slow');else if(statusKey==='slow'||statusKey==='queue'||statusKey==='failed')statusText();}catch{pending=0;statusText('failed');}if(pending)await new Promise(resolve=>setTimeout(resolve,150));}}finally{pumping=false;}}
+target.addEventListener('click',()=>{if(total===null||transition||total>=goal)return;if(pending>=8){statusText('queue');return;}bubble();target.classList.remove('is-hit');void target.offsetWidth;target.classList.add('is-hit');clearTimeout(tapTimer);tapTimer=setTimeout(()=>target.classList.remove('is-hit'),310);pending++;pump();});
 if('IntersectionObserver' in window){const observer=new IntersectionObserver(entries=>{inView=entries[0].isIntersecting;if(inView)poll();},{rootMargin:'100px'});observer.observe(game);}else{inView=true;poll();}
 setInterval(()=>{if(inView&&!document.hidden)poll();},15000);document.addEventListener('visibilitychange',()=>{if(inView&&!document.hidden)poll();});window.addEventListener('online',()=>{if(inView)poll();});
 })();
