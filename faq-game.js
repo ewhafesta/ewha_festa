@@ -34,7 +34,7 @@ async function loadFaq(manual=false){if(faqBusy)return;faqBusy=true;refresh.disa
   const r=await fetch(URL+'/rest/v1/festival_faqs?'+q,{headers:{apikey:KEY},cache:'no-store'});if(!r.ok)throw Error('FAQ unavailable');const rows=await r.json(),stamp=JSON.stringify(rows);
   if(stamp!==lastFaq){lastFaq=stamp;renderFaq(rows);}faqStatus.textContent=rows.length?(manual?'최신 FAQ를 확인했습니다.':''):'아직 등록된 질문이 없습니다.';
  }catch{faqStatus.textContent='FAQ를 불러오지 못했습니다. 다시 시도해 주세요.';}finally{faqBusy=false;refresh.disabled=false;}}
-refresh.onclick=()=>loadFaq(true);loadFaq();setInterval(()=>{if(!document.hidden)loadFaq();},45000);
+refresh.onclick=()=>loadFaq(true);loadFaq();
 const cssLink=el('link');cssLink.rel='stylesheet';cssLink.href='./campus-game.css?v=5';document.head.append(cssLink);
 const game=el('section','break-game');game.id='campus-game';game.setAttribute('aria-labelledby','game-title');game.setAttribute('data-i18n-skip','');
 const gameTitle=el('h2','','쉬어가는 코너 · 학교 부수기');gameTitle.id='game-title';

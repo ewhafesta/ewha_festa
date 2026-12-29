@@ -145,9 +145,7 @@ async function refreshSupport(){
  finally{busy=false;refresh.disabled=false;render();}
 }
 refresh.onclick=refreshSupport;
-const auto=()=>{if(!document.hidden&&!card.hidden)refreshSupport();};
-setInterval(auto,30000);document.addEventListener('visibilitychange',auto);window.addEventListener('online',auto);
 button.onclick=()=>{card.hidden=!card.hidden;button.setAttribute('aria-expanded',String(!card.hidden));if(!card.hidden)refreshSupport();};
 new MutationObserver(render).observe(document.documentElement,{attributes:true,attributeFilter:['lang']});
-render();refreshSupport();
+render();
 })();

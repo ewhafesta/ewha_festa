@@ -54,6 +54,6 @@ function renderPublic(){
  publicPager.hidden=pages<=1;for(let i=0;pages>1&&i<pages;i++){const b=el('button','',String(i+1));b.type='button';b.setAttribute('aria-label',(i+1)+'페이지');if(i===publicPage)b.setAttribute('aria-current','page');b.onclick=()=>{publicPage=i;renderPublic();publicArea.scrollIntoView({block:'start'});};publicPager.append(b);}
 }
 async function loadPublic(manual=false){if(busy)return;busy=true;publicRefresh.disabled=true;try{const rows=await rpc('festival_inquiry_public');const next=JSON.stringify(rows);if(next!==stamp){publicRows=rows;stamp=next;renderPublic();}publicStatus.textContent=rows.length?(manual?'최신 공개 문의를 확인했습니다.':''):'아직 공개된 문의가 없습니다.';}catch{publicStatus.textContent='공개 문의를 불러오지 못했습니다.';}finally{busy=false;publicRefresh.disabled=false;}}
-publicRefresh.onclick=()=>loadPublic(true);loadPublic();setInterval(()=>{if(!document.hidden)loadPublic();},45000);
+publicRefresh.onclick=()=>loadPublic(true);loadPublic();
 const nav=document.querySelector('.hero-nav');if(nav){const a=el('a','','1:1 문의');a.href='#inquiries';const contact=nav.querySelector('a[href="#contact"]');if(contact)nav.insertBefore(a,contact);else nav.append(a);}
 })();

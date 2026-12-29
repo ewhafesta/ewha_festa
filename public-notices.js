@@ -186,13 +186,12 @@
           const next=String(rows[rows.length-1]?.id??'');if(!validPostId(next)||next===lastId)break;lastId=next;
         }
         if(!loaded||JSON.stringify(fresh)!==JSON.stringify(posts)){posts=fresh;state='ready';loaded=true;render()}
+        if(manual)document.dispatchEvent(new Event('ewha:news-refreshed'));
         refreshStatus.textContent='최종 확인 '+new Intl.DateTimeFormat('ko-KR',{hour:'2-digit',minute:'2-digit'}).format(new Date());
       }catch(error){console.warn('Unable to refresh notices',error);if(!loaded){state='error';render()}refreshStatus.textContent='갱신 실패 · 다시 시도해 주세요.'}
       finally{busy=false;refreshButton.disabled=false}
     }
     refreshButton.onclick=()=>refreshList(true);
-    const auto=()=>{if(!document.hidden)refreshList()};
-    setInterval(auto,30000);document.addEventListener('visibilitychange',auto);window.addEventListener('online',auto);
     refreshList();
   }
   function safeLink(value){
@@ -260,8 +259,8 @@
       const button=el('button','↻ 새로고침',detailTools,'notice-refresh-button');button.type='button';button.setAttribute('aria-label','공지 상세 새로고침');
       const status=el('small','',detailTools,'notice-refresh-status');status.setAttribute('role','status');
       $('notice-status').insertAdjacentElement('beforebegin',detailTools);
-      const run=async manual=>{if(detailBusy)return;detailBusy=true;button.disabled=true;try{await loadDetail();if(manual)status.textContent=detailStamp?'최신 내용 확인 완료':'소식을 확인해 주세요.'}finally{detailBusy=false;button.disabled=false}};
-      button.onclick=()=>run(true);const auto=()=>{if(!document.hidden)run(false)};setInterval(auto,30000);document.addEventListener('visibilitychange',auto);window.addEventListener('online',auto);
+      const run=async manual=>{if(detailBusy)return;detailBusy=true;button.disabled=true;try{await loadDetail();if(manual){status.textContent=detailStamp?'최신 내용 확인 완료':'소식을 확인해 주세요.';document.dispatchEvent(new Event('ewha:notice-refreshed'));}}finally{detailBusy=false;button.disabled=false}};
+      button.onclick=()=>run(true);
       await run(false);
     }
   }
