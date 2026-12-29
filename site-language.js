@@ -4,8 +4,9 @@ const rows="축제 일정|Festival schedule|庆典日程|祭りの日程\n축준
 
 const languages=['ko','en','zh-CN','ja'];
 const dictionary=new Map(rows.split('\n').map(line=>line.split('|')).filter(row=>row.length===4).map(row=>[row[0],row.slice(1)]));
+Object.entries({"공지":["Notice","公告","告知"],"최신":["New","最新","最新"],"등록일":["Posted","发布日期","掲載日"],"입력일":["Entered","录入日期","入力日"],"이전":["Previous","上一页","前へ"],"다음":["Next","下一页","次へ"],"이전 페이지":["Previous page","上一页","前のページ"],"다음 페이지":["Next page","下一页","次のページ"],"소식 페이지":["News pages","消息分页","お知らせのページ"],"다시 시도":["Try again","重试","再試行"],"메일 주소 복사":["Copy email address","复制邮箱地址","メールアドレスをコピー"],"복사할 이메일 주소":["Email address to copy","要复制的邮箱地址","コピーするメールアドレス"],"후원 달성률":["Support progress","赞助达成率","支援達成率"],"소식 페이지 이동":["Navigate news pages","消息分页导航","お知らせのページ移動"]}).forEach(([k,v])=>dictionary.set(k,v));
 const labels=['한국어','English','中文','日本語'];
-const notices=['공지 번역은 외부 서비스를 이용합니다.','News translations use an external service.','消息翻译使用外部服务。','お知らせの翻訳には外部サービスを利用します。'];
+const notices=['공지 번역 시 공개 문구가 MyMemory로 전송됩니다.','Public news text is sent to MyMemory for translation.','公开消息翻译时发送至 MyMemory。','公開のお知らせの翻訳時に MyMemory に送信します。'];
 const storageKey='ewha-festa-language';
 let lang='ko';try{const saved=localStorage.getItem(storageKey);if(languages.includes(saved))lang=saved;}catch{}
 const host=document.querySelector('.header-inner, .festival-detail-header, .notice-page-header');if(!host)return;
@@ -22,6 +23,17 @@ function known(s){
  if(lang==='ko')return s;
  const i=languages.indexOf(lang)-1;
  if(dictionary.has(s))return dictionary.get(s)[i];
+
+ const locale=(a,b,c)=>[a,b,c][i];
+ let m2=s.match(/^([↻‹›]\s*)(.+?)(\s*[›✓]?)$/);if(m2){const t=known(m2[2].trim());if(t)return m2[1]+t+m2[3];}
+ m2=s.match(/^(.+) \|$/);if(m2){const t=known(m2[1]);if(t)return t+' |';}
+ m2=s.match(/^(\d+) 페이지$/);if(m2)return locale('Page '+m2[1], '第'+m2[1]+'页',m2[1]+'ページ');
+ m2=s.match(/^(\d+% · )(.+?) (✓ 획득|· 잠김)$/);if(m2&&dictionary.has(m2[2]))return m2[1]+dictionary.get(m2[2])[i]+' '+(m2[3].startsWith('✓')?'✓ ':'· ')+dictionary.get(m2[3].startsWith('✓')?'획득':'잠김')[i];
+ m2=s.match(/^(최종 확인|마지막 확인) (.+)$/);if(m2){let time=m2[2].replace('오전',locale('AM','上午','午前')).replace('오후',locale('PM','下午','午後'));return locale('Last checked ','最后检查 ','最終確認 ')+time;}
+ m2=s.match(/^후원 달성률 (.+)$/);if(m2)return dictionary.get('후원 달성률')[i]+' '+m2[1].replace(/(\d[\d,]*)원/g,'₩$1');
+ m2=s.match(/^(등록일|입력일) (.+)$/);if(m2)return dictionary.get(m2[1])[i]+' '+m2[2];
+ m2=s.match(/^메일 (.+) 복사$/);if(m2)return locale('Copy email ','复制邮箱 ','メールをコピー ')+m2[1];
+
  let m=s.match(/^(\d{1,2})월$/);if(m)return lang==='en'?['','January','February','March','April','May','June','July','August','September','October','November','December'][+m[1]]:m[1]+(lang==='ja'?'月':'月');
  m=s.match(/^(\d{4}) · (\d{1,2})월$/);if(m)return m[1]+' · '+(lang==='en'?['','January','February','March','April','May','June','July','August','September','October','November','December'][+m[2]]:m[2]+'月');
  m=s.match(/^(개화제|대동제|잔향제) (상세 안내|소식 보기|안내|안내 메뉴)$/);if(m){const suffix={'상세 안내':['Details','详情','詳細'],'소식 보기':['News','消息','お知らせ'],'안내':['Guide','指南','案内'],'안내 메뉴':['Guide menu','指南菜单','案内メニュー']};return dictionary.get(m[1])[i]+' '+suffix[m[2]][i];}
