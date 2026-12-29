@@ -33,7 +33,7 @@ end $$;
 revoke all on function public.festival_inquiry_mail_events() from public,anon,authenticated;
 create trigger festival_inquiry_mail_event after insert or update of answer on public.festival_inquiries
  for each row execute function public.festival_inquiry_mail_events();
-create function public.festival_inquiry_mail_register(p_code text,p_email text,p_consent boolean)
+create or replace function public.festival_inquiry_mail_register(p_code text,p_email text,p_consent boolean)
 returns uuid language plpgsql security definer set search_path='' as $$
 declare target uuid;
 begin
@@ -42,6 +42,7 @@ begin
  if target is null then return null; end if;
  if p_email is not null and btrim(p_email)<>'' then
   if p_consent is distinct from true or char_length(btrim(p_email))>254 or btrim(p_email) !~ '^[^[:space:]@]+@[^[:space:]@]+\.[^[:space:]@]+$' then raise exception 'Invalid email consent'; end if;
+  if exists(select 1 from public.festival_inquiry_mail_jobs where inquiry_id=target and kind='guest' and state='sent') then raise exception 'Notification already sent'; end if;
   insert into public.festival_inquiry_contacts(inquiry_id,email) values(target,btrim(p_email)) on conflict do nothing;
   if exists(select 1 from public.festival_inquiries where id=target and answer is not null) then
    insert into public.festival_inquiry_mail_jobs(inquiry_id,kind) values(target,'guest') on conflict do nothing;
