@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>소식 | 해방이화 축제준비위원회</title>
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
+<link rel="stylesheet" href="./notice-fonts.css">
+<link rel="stylesheet" href="./festival-theme.css?v=3">
+</head>
+<body class="notice-page">
+<header class="notice-page-header">
+  <a class="notice-home-link" href="./">해방이화 축제준비위원회</a>
+</header>
+<main class="notice-detail-main">
+  <a href="./#news" class="notice-back-link" id="back-to-notices"><span aria-hidden="true">←</span> 소식 목록으로</a>
+  <p class="notice-status" id="notice-status" role="status" aria-live="polite">소식을 불러오고 있어요.</p>
+  <article class="notice-detail-card" id="notice-article" aria-labelledby="notice-title" hidden>
+    <div class="notice-detail-heading">
+      <div class="notice-meta"><span class="notice-category" id="notice-category"></span><time id="notice-date" hidden></time></div>
+      <h1 id="notice-title"></h1>
+    </div>
+    <div id="notice-body" class="rich-body"></div>
+    <div id="notice-links" class="post-links" role="group" aria-label="관련 링크" hidden></div>
+  </article>
+</main>
+<footer><p>해방이화 축제준비위원회</p></footer>
+<script src="./rich-text.js?v=3"></script>
+<script src="./festival-categories.js?v=1"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script>
+<script src="./public-notices.js?v=1"></script>
+<script>EwhaPublicNotices.startDetail();</script>
+</body>
+</html>
