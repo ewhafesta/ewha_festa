@@ -39,6 +39,7 @@ main{max-width:1130px;margin:0 auto;padding:0 4px;min-width:0}
 .festival-month{display:inline-flex;align-items:center;line-height:1.35;padding:3px 8px;margin-bottom:7px;border:1px solid #b8cbbb;background:#e8efd9;border-radius:4px;color:#255a3c;font-size:11.5px;font-weight:720}
 .festival-card h3{font-size:22px;line-height:1.35}
 .festival-card p{font-size:12px;color:#5b7060;margin-top:5px;line-height:1.45;overflow-wrap:anywhere}
+.festival-card .festival-subtitle{font-size:12.5px;font-weight:600;color:#365d51;margin-top:1px;line-height:1.35}
 .festival-card[data-festival="1"] .festival-month{background:#d5e7f3;border-color:#afc9d9;color:#244e65}
 .festival-card[data-festival="2"] .festival-month{background:#f1dce4;border-color:#dec1ce;color:#775061}
 .festival-art{flex:0 0 36%;max-width:42%;border-left:1px solid #b4c3b1;background-color:#d5e7db;background-image:url("./festival-comic-seasons.webp");background-size:300% auto;background-position:0% 50%;background-repeat:no-repeat}
@@ -101,9 +102,12 @@ main{max-width:1130px;margin:0 auto;padding:0 4px;min-width:0}
 .contact-section::before{content:"";position:absolute;z-index:-1;inset:0 0 0 64%;background:linear-gradient(135deg,#79a6b5,#b2d3db);opacity:.65;clip-path:polygon(12% 0,100% 0,100% 100%,0 100%);pointer-events:none}
 .contact-copy{flex:1;min-width:0}
 .contact-section h2{font-size:20px;margin-bottom:11px}
-#channels{display:flex;flex-wrap:wrap;gap:7px;font-size:13px;color:#365f4d}
-#channels a,#channels span{display:block;padding:6px 10px;background:#fffdf2;border:1px solid #acc2ab;border-radius:5px;text-decoration:none}
-#channels a:hover{background:#f8e8ad}
+#channels{display:grid;gap:8px;font-size:13px;color:#365f4d}
+.channel-row{display:grid;grid-template-columns:3em minmax(0,1fr);align-items:baseline;gap:8px}
+.channel-label{font-weight:750;white-space:nowrap;color:#244c3a}
+.channel-links{display:flex;min-width:0;flex-wrap:wrap;align-items:center;gap:6px 8px}
+#channels a{display:inline-block;max-width:100%;padding:6px 10px;background:#fffdf2;border:1px solid #acc2ab;border-radius:5px;text-decoration:none;overflow-wrap:anywhere;line-height:1.5}
+#channels a:hover{background:#f8e8ad;text-decoration:underline;text-underline-offset:3px}
 .mascot-stage{position:relative;display:grid;justify-items:center;align-items:center;gap:6px;flex:0 0 auto;width:clamp(150px,20vw,230px)}
 .mascot-button{position:relative;z-index:2;border:0;background:transparent;padding:4px 7px;display:block;width:clamp(110px,14vw,158px);border-radius:15px;transform-origin:50% 86%;transition:transform .18s;cursor:pointer}
 .mascot-button:hover{transform:rotate(-5deg) translateY(-3px)}
@@ -184,6 +188,8 @@ footer{max-width:1130px;margin:24px auto 0;text-align:center;color:#607361;font-
   .festival-month{grid-row:1/3;margin-bottom:0;padding:4px 7px;align-self:center}
   .festival-card h3{font-size:18px}
   .festival-card p{grid-column:2;margin:0;font-size:11.5px}
+  .festival-card.has-subtitle .festival-month{grid-row:1/4}
+  .festival-card .festival-subtitle{font-size:11.5px;margin:0}
   .festival-art{flex:0 0 29%;max-width:130px}
   .committee-section,.news-section{margin-top:27px}
   .committee-tabs button{min-height:41px;font-size:13px;padding:8px}
@@ -205,7 +211,9 @@ footer{max-width:1130px;margin:24px auto 0;text-align:center;color:#607361;font-
   .contact-section::before{left:56%}
   .contact-section h2{font-size:18px}
   #channels{gap:6px;font-size:12px}
-  #channels a,#channels span{padding:5px 7px}
+  #channels a{padding:5px 7px}
+  .channel-row{gap:5px;grid-template-columns:2.8em minmax(0,1fr)}
+  .channel-links{gap:5px}
   .mascot-stage{width:clamp(115px,34vw,153px);gap:4px}
   .mascot-button{width:clamp(90px,27vw,118px)}
   .mascot-speech{font-size:11px;padding:5px 7px}
@@ -219,3 +227,6 @@ footer{max-width:1130px;margin:24px auto 0;text-align:center;color:#607361;font-
   .notice-page footer{margin-left:auto;margin-right:auto}
 }
 @media(prefers-reduced-motion:reduce){:root{scroll-behavior:auto}.logo,.hero-cta,.hero-nav a,.committee-tabs button,#filters button,.notice-list-link,.post-links a,.mascot-button{transition:none}.mascot-pop,.mascot-star{animation:none}}
+
+/* Preserve readable contact links on narrow mobile screens. */
+@media(max-width:480px){.contact-section{flex-direction:column;align-items:stretch;padding:18px 16px}.mascot-stage{align-self:center;width:140px}.contact-section::before{inset:61% 0 0 0;clip-path:none}.channel-links{gap:5px 7px}}
