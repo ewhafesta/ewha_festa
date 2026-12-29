@@ -60,12 +60,12 @@ try{soundOn=localStorage.getItem('ewha-game-sound')!=='off';}catch{}
 function soundLabel(){sound.textContent=soundOn?'🔊 소리 켜짐':'🔇 소리 꺼짐';sound.setAttribute('aria-pressed',String(soundOn));}
 sound.onclick=()=>{soundOn=!soundOn;try{localStorage.setItem('ewha-game-sound',soundOn?'on':'off');}catch{}soundLabel();};soundLabel();
 function bubble(){if(!soundOn)return;try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;audio=audio||new AC();if(audio.state==='suspended')audio.resume().catch(()=>{});const t=audio.currentTime,osc=audio.createOscillator(),gain=audio.createGain();osc.type='sine';osc.frequency.setValueAtTime(520,t);osc.frequency.exponentialRampToValueAtTime(1150,t+.07);osc.frequency.exponentialRampToValueAtTime(420,t+.13);gain.gain.setValueAtTime(.0001,t);gain.gain.exponentialRampToValueAtTime(.075,t+.012);gain.gain.exponentialRampToValueAtTime(.0001,t+.15);osc.connect(gain);gain.connect(audio.destination);osc.start(t);osc.stop(t+.16);osc.onended=()=>{osc.disconnect();gain.disconnect();};}catch{}}
-function draw(){if(total===null)return;const level=Math.floor(total/50)%buildings.length,damage=total%50;
+function draw(){if(total===null)return;const stage=Math.floor(total/50)%buildings.length,damage=total%50;
  active.textContent='참여 중 · '+activeCount.toLocaleString('ko-KR');hitsLabel.textContent='총 클릭 · '+total.toLocaleString('ko-KR');
- levelText();target.innerHTML=art(level,damage);target.setAttribute('aria-label',buildings[level]+' 누르기');target.disabled=false;
+ levelText();target.innerHTML=art(stage,damage);target.setAttribute('aria-label',buildings[stage]+' 누르기');target.disabled=false;
  progress.value=damage;counter.textContent=damage+' / 50';roundLabel.textContent=(Math.floor(total/(50*buildings.length))+1)+'라운드';
- if(previousLevel>=0&&previousLevel!==level)status.textContent=buildings[previousLevel]+' 완료! 다음 건물로 이동했어요.';previousLevel=level;
- function levelText(){level.textContent='레벨 '+(level+1)+' / '+buildings.length+' · '+buildings[level];}
+ if(previousLevel>=0&&previousLevel!==stage)status.textContent=buildings[previousLevel]+' 완료! 다음 건물로 이동했어요.';previousLevel=stage;
+ function levelText(){level.textContent='레벨 '+(stage+1)+' / '+buildings.length+' · '+buildings[stage];}
 }
 async function tick(hit){const r=await fetch(URL+'/rest/v1/rpc/festival_game_tick',{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify({p_session:session,p_hit:hit}),cache:'no-store'});if(!r.ok)throw Error('Game unavailable');const data=await r.json();if(!Number.isSafeInteger(data.hits))throw Error('Invalid game state');total=total===null?data.hits:Math.max(total,data.hits);activeCount=data.active;draw();return data;}
 let polling=false,connectionFailed=false;
