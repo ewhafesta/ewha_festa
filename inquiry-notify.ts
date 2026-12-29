@@ -15,7 +15,7 @@ async function deliver(id:string,kind:string) {
  let sent=false;
  try {
   const guest=kind === "guest";
-  const res=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json","Idempotency-Key":job.job},body:JSON.stringify({from,to:[guest?job.email:admin],subject:guest?"화렌다 1:1 문의에 답변이 등록됐어요":"화렌다 새 1:1 문의가 등록됐어요",text:guest?"홈페이지 1:1 문의에서 문의 확인 코드로 답변을 확인해 주세요.\nhttps://ewhafesta.github.io/ewha_festa/":"관리자 페이지에서 새 문의를 확인해 주세요.\nhttps://ewhafesta.github.io/ewha_festa/inquiry-admin.html"})});
+  const res=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json","Idempotency-Key":job.job},body:JSON.stringify({from,to:[guest?job.email:admin],subject:guest?"해방이화 축제 1:1 문의에 답변이 등록됐어요":"해방이화 축제 새 1:1 문의가 등록됐어요",text:guest?"홈페이지 1:1 문의에서 문의 확인 코드로 답변을 확인해 주세요.\nhttps://ewhafesta.github.io/ewha_festa/":"관리자 페이지에서 새 문의를 확인해 주세요.\nhttps://ewhafesta.github.io/ewha_festa/inquiry-admin.html"})});
   sent=res.ok;
  } catch { /* retry later */ }
  await service.rpc("festival_inquiry_mail_finish",{p_job:job.job,p_sent:sent});
