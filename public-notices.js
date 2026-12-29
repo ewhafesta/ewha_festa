@@ -82,7 +82,7 @@
       history[push?"pushState":"replaceState"](null,"",url);
     }
     function updateFilters(){
-      [...filters.children].forEach(item=>item.setAttribute("aria-pressed",String(item.textContent===current)));
+      [...filters.children].forEach(item=>item.setAttribute("aria-pressed",String(item.dataset.category===current)));
     }
     function showPage(n,focusPage=false){
       if(n===page)return;
@@ -154,7 +154,7 @@
       renderPages(total);
     }
     categories.forEach(category=>{
-      const button=el("button",category,filters);
+      const button=el("button",category,filters);button.dataset.category=category;
       button.type="button";
       button.setAttribute("aria-pressed",String(category===current));
       button.onclick=()=>{
