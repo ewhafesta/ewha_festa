@@ -35,7 +35,7 @@ async function loadFaq(manual=false){if(faqBusy)return;faqBusy=true;refresh.disa
   if(stamp!==lastFaq){lastFaq=stamp;renderFaq(rows);}faqStatus.textContent=rows.length?(manual?'최신 FAQ를 확인했습니다.':''):'아직 등록된 질문이 없습니다.';
  }catch{faqStatus.textContent='FAQ를 불러오지 못했습니다. 다시 시도해 주세요.';}finally{faqBusy=false;refresh.disabled=false;}}
 refresh.onclick=()=>loadFaq(true);loadFaq();setInterval(()=>{if(!document.hidden)loadFaq();},45000);
-const cssLink=el('link');cssLink.rel='stylesheet';cssLink.href='./campus-game.css?v=1';document.head.append(cssLink);
+const cssLink=el('link');cssLink.rel='stylesheet';cssLink.href='./campus-game.css?v=2';document.head.append(cssLink);
 const game=el('section','break-game');game.id='campus-game';game.setAttribute('aria-labelledby','game-title');game.setAttribute('data-i18n-skip','');
 const gameTitle=el('h2','','쉬어가는 코너 · 학교 부수기');gameTitle.id='game-title';
 const card=el('div','game-card'),top=el('div','game-top'),stats=el('div','game-stats'),active=el('span'),hitsLabel=el('span');stats.append(active,hitsLabel);
@@ -43,7 +43,7 @@ const sound=el('button','game-sound');sound.type='button';top.append(stats,sound
 const level=el('div','game-level'),stageNumber=el('span','game-number'),stageName=el('span');level.append(stageNumber,stageName);
 const target=el('button','game-target');target.type='button';target.disabled=true;
 const scene=el('span','game-scene'),building=el('img','game-building-art');building.alt='';building.draggable=false;scene.append(building);
-const cr=document.createElementNS('http://www.w3.org/2000/svg','svg');cr.setAttribute('class','game-cracks');cr.setAttribute('viewBox','0 0 480 300');cr.setAttribute('preserveAspectRatio','xMidYMid meet');cr.setAttribute('aria-hidden','true');
+const cr=document.createElementNS('http://www.w3.org/2000/svg','svg');cr.setAttribute('class','game-cracks');cr.setAttribute('viewBox','0 0 480 319');cr.setAttribute('preserveAspectRatio','xMidYMid meet');cr.setAttribute('aria-hidden','true');
 // Pure comic-style decorative marks, progressively revealed over every illustration.
 const crackPaths=[
  ['M172 103l12 13-6 11 14 15-5 15 16 15',.035,.36],
