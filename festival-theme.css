@@ -21,13 +21,13 @@ button:focus-visible,a:focus-visible,[tabindex="0"]:focus-visible{outline:3px so
 .hero-nav{display:flex;align-items:center;justify-content:flex-end;gap:5px;flex-wrap:wrap}
 .hero-nav a{display:flex;align-items:center;min-height:38px;border-radius:6px;padding:7px 12px;font-weight:600;font-size:13px;letter-spacing:-.02em;text-decoration:none;white-space:nowrap;transition:background .16s,color .16s;color:var(--deep)}
 .hero-nav a:hover{background:#e5eddf;color:var(--brand)}
-/* A romantic, paper-textured manga panel with calm space for live text. */
-.hero{isolation:isolate;position:relative;overflow:hidden;max-width:1130px;margin:20px auto 0;min-height:390px;display:flex;align-items:center;border:1px solid #3f6456;border-radius:13px;box-shadow:4px 5px 0 #355848; background-color:#dce9de;background-image:linear-gradient(90deg,#e6eddf33 0%,#e6eddf0a 34%,transparent 54%),url("./festival-manga-hero.webp");background-size:cover;background-position:center,center 48%}
-.hero-content{position:relative;z-index:1;padding:36px 40px 40px 5.5%;max-width:53%;color:#203c34}
-.hero h1{font-family:"EHWA",var(--heading);font-weight:400;font-size:clamp(2rem,3.65vw,2.9rem);line-height:1.27;letter-spacing:-.015em;color:#203f35;text-shadow:0 1px 0 #f6f3df80}
-.hero-content p{color:#3c5349;font-size:15px;font-weight:450;line-height:1.65;margin:14px 0 25px;max-width:320px}
-.hero-cta{display:inline-flex;gap:10px;align-items:center;justify-content:center;min-height:42px;padding:9px 15px;background:#295447;border:1px solid #295447;border-radius:7px;color:#fff8e6;font-size:13.5px;font-weight:750;text-decoration:none;box-shadow:2px 2px 0 #1b3c2b;transition:transform .15s,background .15s}
-.hero-cta:hover{transform:translate(-1px,-2px);background:#38705d}
+/* Vintage manga campus landscape, with quiet space for live text. */
+.hero{isolation:isolate;position:relative;overflow:hidden;max-width:1130px;margin:20px auto 0;min-height:390px;display:flex;align-items:center;border:1px solid #3f6456;border-radius:13px;box-shadow:4px 5px 0 #355848; background-color:#254c47;background-image:linear-gradient(90deg,#113e35b8 0%,#153f376b 29%,#254b3f12 48%,transparent 63%),url("./festival-manga-campus.webp");background-size:cover;background-position:center,center 54%}
+.hero-content{position:relative;z-index:1;padding:36px 40px 40px 5.5%;max-width:53%;color:var(--cream)}
+.hero h1{font-family:"EHWA",var(--heading);font-weight:400;font-size:clamp(2rem,3.65vw,2.9rem);line-height:1.27;letter-spacing:-.015em;color:var(--cream);text-shadow:0 1px 3px #143c3866}
+.hero-content p{color:#f5f0d8;font-size:15px;font-weight:450;line-height:1.65;margin:14px 0 25px;max-width:320px}
+.hero-cta{display:inline-flex;gap:10px;align-items:center;justify-content:center;min-height:42px;padding:9px 15px;background:#eee0a0;border:1px solid #f5e8b1;border-radius:7px;color:#29493c;font-size:13.5px;font-weight:750;text-decoration:none;box-shadow:2px 2px 0 #1b3c2b;transition:transform .15s,background .15s}
+.hero-cta:hover{transform:translate(-1px,-2px);background:#ffecac}
 .hero-cta span{font-size:17px;line-height:1}
 main{max-width:1130px;margin:0 auto;padding:0 4px;min-width:0}
 .schedule-section{margin-top:33px}
@@ -125,7 +125,7 @@ footer{max-width:1130px;margin:24px auto 0;text-align:center;color:#607361;font-
 .post-links a{display:inline-flex;min-height:39px;align-items:center;justify-content:center;padding:8px 14px;max-width:100%;border:1px solid var(--green);border-radius:6px;background:#e8efdb;color:var(--green);font-size:13px;font-weight:700;line-height:1.35;text-decoration:none;overflow-wrap:anywhere;transition:background .15s,color .15s}
 .post-links a:hover{background:var(--green);color:#fff}
 .notice-page{display:flex;flex-direction:column}
-.notice-page-header{display:flex;align-items:center;justify-content:center;min-height:102px;padding:18px;background-color:#163f43;background-image:linear-gradient(#103b35ab,#123f3bc7),url("./festival-comic-hero.webp");background-position:center,center 48%;background-size:cover;border-bottom:1px solid #285241}
+.notice-page-header{display:flex;align-items:center;justify-content:center;min-height:102px;padding:18px;background-color:#163f43;background-image:linear-gradient(#103b35ab,#123f3bc7),url("./festival-manga-campus.webp");background-position:center,center 48%;background-size:cover;border-bottom:1px solid #285241}
 .notice-home-link{display:block;max-width:90vw;text-align:center;font-family:"EHWA",var(--heading);font-size:21px;color:var(--cream);text-decoration:none;line-height:1.4}
 .notice-detail-main{max-width:960px;width:100%;padding:22px 24px 12px;flex:1;margin:0 auto}
 .notice-back-link{display:inline-flex;align-items:center;gap:7px;min-height:34px;color:var(--green);font-size:13.5px;font-weight:650;text-decoration:none;margin-bottom:13px;padding:5px 0}
@@ -169,7 +169,7 @@ footer{max-width:1130px;margin:24px auto 0;text-align:center;color:#607361;font-
   .brand-name{font-size:13px}
   .hero-nav{justify-content:center;gap:2px 3px}
   .hero-nav a{padding:7px 9px;min-height:34px;font-size:12px}
-  .hero{margin:13px 14px 0;min-height:374px;align-items:flex-end;border-radius:10px;box-shadow:3px 4px 0 #355848;background-image:linear-gradient(180deg,transparent 22%,#e4ecdf06 36%,#e3ecdfb5 62%,#e7eddef5 80%,#e7eddefc 100%),url("./festival-manga-hero.webp");background-position:center,78% 45%}
+  .hero{margin:13px 14px 0;min-height:374px;align-items:flex-end;border-radius:10px;box-shadow:3px 4px 0 #355848;background-image:linear-gradient(180deg,transparent 18%,#193e3a1a 38%,#193e3a9a 61%,#143b32f0 83%,#143b32fa 100%),url("./festival-manga-campus.webp");background-position:center,84% 50%}
   .hero-content{max-width:100%;padding:19px 20px 22px}
   .hero h1{font-size:clamp(26px,6.5vw,34px);line-height:1.26}
   .hero-content p{font-size:13px;margin:9px 0 15px}
