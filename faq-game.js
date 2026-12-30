@@ -30,7 +30,7 @@ function renderFaq(all){faqRows=all;const pinned=all.filter(r=>r.is_pinned),regu
  }
 }
 async function loadFaq(manual=false){if(faqBusy)return;faqBusy=true;refresh.disabled=true;
- try{const q=new URLSearchParams({select:'id,title,body,link,link_label,extra_links,is_pinned',published:'eq.true',order:'is_pinned.desc,id.desc'});
+ try{const q=new URLSearchParams({select:'id,title,body,link,link_label,extra_links,is_pinned',published:'eq.true',order:'is_pinned.desc,created_at.desc,id.desc'});
   const r=await fetch(URL+'/rest/v1/festival_faqs?'+q,{headers:{apikey:KEY},cache:'no-store'});if(!r.ok)throw Error('FAQ unavailable');const rows=await r.json(),stamp=JSON.stringify(rows);
   if(stamp!==lastFaq){lastFaq=stamp;renderFaq(rows);}faqStatus.textContent=rows.length?(manual?'최신 FAQ를 확인했습니다.':''):'아직 등록된 질문이 없습니다.';
  }catch{faqStatus.textContent='FAQ를 불러오지 못했습니다. 다시 시도해 주세요.';}finally{faqBusy=false;refresh.disabled=false;}}

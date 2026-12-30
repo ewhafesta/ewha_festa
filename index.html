@@ -50,17 +50,37 @@
 <link rel="preload" as="image" href="./festival-pastel-campus.webp">
 <link rel="stylesheet" href="./festival-theme.css?v=12">
 <style>
-/* Match the FAQ, inquiries and campus game to the shared main content width.
-   Keep vertical spacing and inner-card padding unchanged on every screen. */
+/* Consistent rhythm between the main homepage sections, including dynamic boards. */
+.hero{min-height:300px}
+.hero-content{padding-block:28px}
+.hero-content p{margin-block:12px 0}
+main{--home-section-gap:64px}
+main > :is(#schedule,#committee,#news,#faq,#inquiries,#campus-game,#contact){
+  margin-block:var(--home-section-gap) 0;
+  scroll-margin-top:80px;
+}
+main > #schedule{margin-block-start:44px}
+@media(max-width:860px){
+  main{--home-section-gap:56px}
+  .hero{min-height:280px}
+}
+@media(max-width:640px){
+  main{--home-section-gap:48px}
+  main > #schedule{margin-block-start:36px}
+  .hero{min-height:248px}
+  .hero-content{padding-block:18px 22px}
+  .hero-content p{margin-block:9px 0}
+}
+/* Match the FAQ, inquiries and campus game to the shared main content width. */
 main > :is(#faq, #inquiries, #campus-game) {
   box-sizing: border-box;
   width: 100%;
   max-width: none;
   min-width: 0;
   margin-inline: 0;
-  padding-inline: 0;
+  padding: 0;
 }
-#campus-game{padding-block:52px;color:#173d30;scroll-margin-top:80px}
+#campus-game{color:#173d30;scroll-margin-top:80px}
 .campus-entry{display:flex;align-items:center;gap:18px;justify-content:space-between;border:1px solid #a8c7b8;background:#f0f8f4;border-radius:14px;padding:19px 22px}
 .campus-entry-copy{min-width:0}.campus-entry-copy h3{font-size:17px;line-height:1.4;margin:0 0 5px;font-weight:700}.campus-entry-copy p{font-size:13.5px;color:#52695d;margin:0;line-height:1.6}
 .campus-entry-link{display:inline-flex;align-items:center;justify-content:center;gap:12px;flex-shrink:0;min-height:44px;background:#174f40;color:white;padding:10px 17px;text-decoration:none;border:1px solid #174f40;border-radius:8px;font-weight:650}.campus-entry-link:hover{background:#24664f}.campus-entry-link:focus-visible{outline:2px solid #174f40;outline-offset:3px}
@@ -71,7 +91,7 @@ main > :is(#faq, #inquiries, #campus-game) {
 <script src="./site-language.js?v=6" defer></script>
 <script src="./rich-text.js?v=3" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js" defer></script>
-<script src="./faq-game.js?v=12" defer></script>
+<script src="./faq-game.js?v=13" defer></script>
 <script src="./inquiry.js?v=5" defer></script>
 <script src="./site-metrics.js?v=2" defer></script>
 <link rel="stylesheet" href="./pull-refresh.css?v=1">
@@ -90,7 +110,6 @@ main > :is(#faq, #inquiries, #campus-game) {
   <div class="hero-content">
     <h1 id="hero-title">해방이화<br>축제준비위원회</h1>
     <p>Ewha Festival Committee</p>
-    <a class="hero-cta" href="#news">축제 소식 보기 <span aria-hidden="true">↗</span></a>
   </div>
 </section>
 <main>

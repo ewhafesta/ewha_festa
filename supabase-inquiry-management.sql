@@ -10,10 +10,10 @@ begin
  return result;
 end $$;
 create or replace function public.festival_inquiry_public() returns jsonb language sql security definer set search_path='' as $$
- select coalesce(jsonb_agg(to_jsonb(x) order by x.is_pinned desc,x.answered_at desc,x.id), '[]'::jsonb) from (
-  select id,title,question,answer,answered_at,answer_media,is_pinned from public.festival_inquiries
+ select coalesce(jsonb_agg(to_jsonb(x) - 'created_at' order by x.is_pinned desc,x.created_at desc,x.id desc), '[]'::jsonb) from (
+  select id,title,question,answer,answered_at,answer_media,is_pinned,created_at from public.festival_inquiries
   where is_public and consent and answered_at is not null and deleted_at is null
-  order by is_pinned desc,answered_at desc,id limit 500
+  order by is_pinned desc,created_at desc,id desc limit 500
  ) x;
 $$;
 create or replace function public.festival_inquiry_admin_list() returns jsonb language plpgsql security definer set search_path='' as $$
