@@ -11,7 +11,7 @@ const faq=el('section','faq-section');faq.id='faq';faq.setAttribute('aria-labell
 const heading=el('div','faq-heading'),h=el('h2','','FAQ');h.id='faq-title';
 const refresh=el('button','faq-refresh','↻ FAQ 새로고침');refresh.type='button';heading.append(h,refresh);
 const faqStatus=el('p','faq-status','질문을 불러오고 있어요.');faqStatus.setAttribute('role','status');
-const list=el('div','faq-list');faq.append(heading,faqStatus,list);news.after(faq);
+const list=el('div','faq-list');faq.append(heading,faqStatus,list);(document.getElementById('committee-calendar')||news).after(faq);
 let lastFaq='',faqBusy=false,mediaClient,faqPage=0,faqRows=[];
 function makePager(host,render){const nav=el('nav','list-pager');nav.setAttribute('aria-label','페이지 선택');host.append(nav);return function update(page,total){nav.replaceChildren();nav.hidden=total<=1;if(total<=1)return;for(let i=0;i<total;i++){const b=el('button','',''+(i+1));b.type='button';b.setAttribute('aria-label',(i+1)+'페이지');if(i===page)b.setAttribute('aria-current','page');b.onclick=()=>render(i);nav.append(b);}};}
 const updateFaqPager=makePager(faq,i=>{faqPage=i;renderFaq(faqRows);faq.scrollIntoView({block:'start'});});

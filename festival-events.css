@@ -1,0 +1,56 @@
+/* Gallery and monthly calendar, in the existing pastel EWHA FESTA theme. */
+.festa-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.festa-tools .section-title{margin:0}
+.festa-button,.festa-pager button,.calendar-filter button{display:inline-flex;align-items:center;justify-content:center;min-height:36px;padding:7px 12px;border:1px solid #a9c4be;border-radius:6px;background:#fff;color:var(--green,#23614d);font:inherit;font-size:13px;font-weight:650;cursor:pointer}
+.festa-button:hover,.festa-pager button:hover:not(:disabled),.calendar-filter button:hover{background:#e5f4f0}
+.festa-button:disabled,.festa-pager button:disabled{opacity:.45;cursor:default}
+.event-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.event-card{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:0;text-align:left;color:var(--brand);background:white;border:1px solid #a8c3bb;border-radius:10px;overflow:hidden;font:inherit;cursor:pointer}
+.event-card:hover{border-color:#4c8b73;background:#f4fbf8}
+.event-cover{aspect-ratio:4/3;display:grid;place-items:center;overflow:hidden;background:#edf6f2;border-bottom:1px solid #d2e4de;color:#66867b;font-size:12px}
+.event-cover img{display:block;width:100%;height:100%;object-fit:contain}
+.event-card-body{display:grid;gap:5px;padding:13px 15px 15px}
+.event-kind{justify-self:start;font-size:11.5px;color:#874363;background:#fce4ee;padding:2px 8px;border-radius:4px;font-weight:700}
+.event-card-title{font-weight:720;font-size:16px;line-height:1.4;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.event-meta{color:#667975;font-size:12.5px;overflow-wrap:anywhere}
+.festa-empty{grid-column:1/-1;margin:0;padding:26px 16px;border:1px solid #adc4bd;border-radius:10px;background:white;color:#62716f;text-align:center;font-size:14px}
+.festa-pager{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:14px;flex-wrap:wrap}
+.festa-pager .page-current{font-size:13px;color:#28614e;font-weight:700;min-width:63px;text-align:center}
+#eventDialog{max-width:min(600px,calc(100vw - 28px));width:100%;max-height:90vh;border:1px solid #9fbbb4;border-radius:12px;padding:23px;background:white;color:var(--ink)}
+#eventDialog::backdrop{background:#163e36a0}
+.event-dialog-close{float:right;margin-left:10px;cursor:pointer}
+#eventDialog h3{font-size:22px;overflow-wrap:anywhere;margin:12px 0}
+.event-dialog-photo{width:100%;max-height:56vh;object-fit:contain;border-radius:7px;background:#f2f8f5;display:block;margin:16px auto}
+.event-dialog-desc{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.75;margin:15px 0}
+.event-dialog-link{display:inline-flex;text-decoration:none;border-radius:6px;background:#23614d;color:white;padding:9px 14px;font-weight:650}
+.calendar-shell{background:white;border:1px solid #a9c4be;border-radius:10px;overflow:hidden}
+.calendar-top{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:15px 17px;flex-wrap:wrap;border-bottom:1px solid #ddebe7}
+.calendar-month-controls{display:flex;gap:7px;align-items:center}
+.calendar-month{min-width:114px;text-align:center;font-size:18px;font-weight:750;color:var(--brand,#164738);font-variant-numeric:tabular-nums}
+.calendar-filter{display:flex;gap:6px;flex-wrap:wrap}
+.calendar-filter button{gap:6px;font-size:12px;padding:6px 10px;min-height:33px}
+.calendar-filter button[aria-pressed=true]{border-color:#23614d;background:#23614d;color:#fff}
+.calendar-type-dot{display:inline-block;height:9px;width:9px;border-radius:50%;background:var(--type-color);flex:none;box-shadow:0 0 0 1px #fff8}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));min-width:0}
+.calendar-weekday{font-size:12px;font-weight:700;color:#546d65;padding:9px;text-align:center;background:#eef7f4;border-bottom:1px solid #cbded7}
+.calendar-weekday:first-child{color:#a24761}.calendar-weekday:nth-child(7){color:#476c9c}
+.calendar-day,.calendar-blank{min-height:102px;border:0;border-bottom:1px solid #e0ece8;border-right:1px solid #e0ece8;min-width:0}
+.calendar-day{display:flex;flex-direction:column;align-items:stretch;background:#fff;text-align:left;padding:8px 6px;gap:4px;font:inherit;color:#304d43;cursor:pointer}
+.calendar-day:nth-child(7n),.calendar-blank:nth-child(7n){border-right:0}
+.calendar-day:hover{background:#f2fbf7}
+.calendar-day[aria-pressed=true]{background:#f0f8f4;box-shadow:inset 0 0 0 2px #77a38d}
+.calendar-day.is-today .day-number{color:white;background:#23614d}
+.day-number{display:inline-grid;place-items:center;align-self:flex-start;width:26px;height:26px;border-radius:50%;font-size:12.5px;font-weight:680}
+.calendar-chip{display:block;min-width:0;border-left:3px solid var(--entry-color);background:color-mix(in srgb,var(--entry-color) 12%,white);border-radius:3px;padding:2px 4px;font-size:11px;line-height:1.4;color:#203c33;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calendar-more{color:#6a7d75;font-size:11px}
+.calendar-day-details{padding:16px 18px 20px}
+.calendar-day-heading{font-size:15px;margin:0 0 11px}
+.calendar-empty{color:#62716f;font-size:13px;margin:8px 0}
+.calendar-item{border-left:4px solid var(--entry-color);background:#f6faf8;border-radius:5px;padding:11px 13px;margin-top:8px}
+.calendar-item h4{margin:0;font-size:15px;overflow-wrap:anywhere}
+.calendar-item .calendar-label{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#526b60;font-weight:700;margin-bottom:4px}
+.calendar-item p{font-size:13px;margin:4px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.calendar-status{margin:0;padding:6px 18px;color:#62716f;font-size:12px}
+.calendar-status:empty{display:none}
+@media(max-width:740px){.event-gallery{gap:9px}.event-card-body{padding:10px 11px}.event-card-title{font-size:14px}.calendar-top{padding:12px}.calendar-day{min-height:78px;padding:4px 3px}.calendar-chip{font-size:10px;padding:2px 3px}.calendar-day-details{padding:14px}}
+@media(max-width:520px){.event-gallery{grid-template-columns:1fr;gap:12px}.event-cover{aspect-ratio:16/10}.event-card-title{font-size:16px}.calendar-top{gap:10px}.calendar-month-controls{width:100%;justify-content:space-between}.calendar-month{min-width:94px;font-size:16px}.calendar-filter{gap:4px}.calendar-filter button{padding:6px 7px}.calendar-day,.calendar-blank{min-height:66px}.calendar-chip{font-size:0;height:6px;border-left:0;padding:0;background:var(--entry-color);border-radius:2px}.calendar-more{font-size:10px}.day-number{width:23px;height:23px}.calendar-weekday{padding:7px 2px}.calendar-day-details{padding:12px}.festa-button{padding:7px 9px}}
