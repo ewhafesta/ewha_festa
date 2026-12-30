@@ -43,6 +43,28 @@ Deno.serve(async req=>{
    return reply({urls});
   }
   if(b.action==="status") return reply({ready:guestReady,adminReady:ready});
+  if(b.action==='community-poll' || b.action==='community-finish') {
+   if(!guestReady) return reply({error:'unavailable'},503);
+   const token=(req.headers.get('Authorization')||'').replace(/^Bearer /,'');
+   let claims; try { ({payload:claims}=await jwtVerify(token,googleKeys,{issuer:['https://accounts.google.com','accounts.google.com'],audience})); } catch { return reply({error:'unauthorized'},401); }
+   if(claims.email_verified!==true || typeof claims.email!=='string' || claims.email.toLowerCase()!==admin!.toLowerCase()) return reply({error:'forbidden'},403);
+   if(b.action==='community-finish'){
+    if(typeof b.id!=='string'||!uuid.test(b.id)||typeof b.sent!=='boolean')return reply({error:'invalid'},400);
+    const r=await service.rpc('festa_otp_queue_finish',{p_id:b.id,p_sent:b.sent});
+    return r.error?reply({error:'finish'},500):reply({ok:true});
+   }
+   const r=await service.rpc('festa_otp_queue_claim');if(r.error)return reply({error:'queue'},500);
+   const jobs=[];
+   for(const job of (r.data||[])){
+    const generated=await service.auth.admin.generateLink({type:'magiclink',email:job.email});
+    const code=generated.data?.properties?.email_otp;
+    if(generated.error||!code||!/^\d{6}$/.test(code)){
+     await service.rpc('festa_otp_queue_finish',{p_id:job.id,p_sent:false});continue;
+    }
+    jobs.push({id:job.id,email:job.email,code});
+   }
+   return reply({jobs});
+  }
   if(b.action==='google-poll' || b.action==='google-finish') {
    if(!guestReady) return reply({error:'unavailable'},503);
    const token=(req.headers.get('Authorization')||'').replace(/^Bearer /,'');

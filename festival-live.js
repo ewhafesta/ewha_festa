@@ -11,7 +11,7 @@ const dialogMsg=t=>$('createStatus').textContent=t;
 const fmt=t=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(t));
 const local=t=>new Date(t+9*3600000).toISOString().slice(0,16);
 async function rpc(name,args){if(!db)throw Error('연결을 불러오지 못했어요.');const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
-let kind='lounge',stream=null,photo='',email='',pending=null,session=null;
+let kind='lounge',stream=null,photo='',email='',pending=null,session=null,otpAttempt=0;
 const pages={live:0,lounge:0,mine:0};
 const escErr=e=>e?.message||'처리하지 못했어요. 다시 시도해 주세요.';
 function showForm(){ $('verifySection').hidden=true;$('createForm').hidden=false; }
@@ -30,14 +30,24 @@ async function open(type,action=null){
 function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('camera').srcObject=null;$('camera').hidden=true;$('takePhoto').hidden=true}
 function clearPhoto(){stopCamera();photo='';$('preview').removeAttribute('src');$('preview').hidden=true;$('retake').hidden=true;$('startCamera').hidden=false}
 $('closeCreate').onclick=()=>$('createDialog').close();
-$('createDialog').addEventListener('close',()=>{clearPhoto();pending=null});
+$('createDialog').addEventListener('close',()=>{clearPhoto();pending=null;otpAttempt++});
 
 $('openCreate').onclick=()=>open('lounge').catch(e=>msg(escErr(e)));
-$('emailForm').onsubmit=async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;try{
+$('emailForm').onsubmit=async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button'),attempt=++otpAttempt;b.disabled=true;try{
  email=$('studentEmail').value.trim().toLowerCase();if(!/^[^\s@]+@(?:ewha\.ac\.kr|ewhain\.net)$/.test(email))throw Error('이화 메일 주소를 입력해 주세요.');
  if(!db)throw Error('연결을 불러오지 못했어요.');
- const res=await fetch('https://rmjwvfbhtesmhgmsgzeg.supabase.co/functions/v1/community-otp',{method:'POST',headers:{apikey:'sb_publishable_WlwaAq0GdR9GWz21lwTMJw_2u8bWki9','Content-Type':'application/json'},body:JSON.stringify({email})});const result=await res.json();if(!res.ok||!result.sent)throw Error(result.error||'메일을 보내지 못했어요.');
- $('codeForm').hidden=false;dialogMsg('메일로 보낸 6자리 번호를 입력해 주세요.');
+ const endpoint='https://rmjwvfbhtesmhgmsgzeg.supabase.co/functions/v1/community-otp';
+ const call=async body=>{const res=await fetch(endpoint,{method:'POST',headers:{apikey:'sb_publishable_WlwaAq0GdR9GWz21lwTMJw_2u8bWki9','Content-Type':'application/json'},body:JSON.stringify(body)});const data=await res.json();if(!res.ok)throw Error(data.error||'메일을 보내지 못했어요.');return data};
+ const result=await call({email});if(!result.queued)throw Error('메일 발송을 요청하지 못했어요.');
+ dialogMsg('메일 발송을 기다리고 있어요. 최대 2분 정도 걸릴 수 있어요.');
+ for(let i=0;i<48;i++){
+  await new Promise(resolve=>setTimeout(resolve,5000));
+  if(!$('createDialog').open||attempt!==otpAttempt)return;
+  const state=await call({action:'delivery-status',request_id:result.request_id});
+  if(state.state==='sent'){$('codeForm').hidden=false;dialogMsg('메일로 보낸 6자리 번호를 입력해 주세요.');return}
+  if(state.state==='failed')throw Error('메일 발송에 실패했어요. 다시 요청해 주세요.');
+ }
+ throw Error('발송이 지연되고 있어요. 잠시 후 다시 요청해 주세요.');
  }catch(ex){dialogMsg(escErr(ex))}finally{b.disabled=false}};
 $('codeForm').onsubmit=async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;try{
  const r=await db.auth.verifyOtp({email,token:$('otp').value,type:'email'});if(r.error)throw r.error;session=r.data.session;

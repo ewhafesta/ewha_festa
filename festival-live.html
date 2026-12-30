@@ -9,7 +9,7 @@
 <p class="live-muted">누구나 익명으로 교내 현장 소식을 바로 올릴 수 있어요.</p>
 <form id="boardFilters" class="board-filters">
 <label>장소 <select id="boardPlace"></select></label>
-<label>상태 <select id="boardState"><option value="">전체</option><option>시작전</option><option>진행중</option><option>종료</option></select></label>
+<label>상태 <select id="boardState"><option value="">전체</option><option>시작전</option><option>진행중</option><option>완료</option></select></label>
 <label>검색 <input id="boardSearch" type="search" maxlength="100" placeholder="제목·내용·닉네임 검색"></label>
 <button class="live-secondary" type="submit">검색</button>
 </form>
@@ -25,7 +25,7 @@
 <dialog id="boardDialog"><div class="dialog-head"><h2>익명 현장 글쓰기</h2><button id="closeBoard" class="live-secondary" type="button">닫기</button></div>
 <form id="boardForm" class="live-form">
 <label>장소 선택 <select id="writePlace" required></select></label>
-<label>상태 <select id="writeState"><option>시작전</option><option selected>진행중</option><option>종료</option></select></label>
+<label>상태 <select id="writeState"><option>시작전</option><option selected>진행중</option><option>완료</option></select></label>
 <label>제목 <input id="writeTitle" maxlength="30" required></label>
 <label>닉네임 <input id="writeNickname" maxlength="20" required placeholder="실명은 피해주세요"></label>
 <label>내용 <textarea id="writeBody" maxlength="1000" rows="5" required></textarea></label>
@@ -53,4 +53,4 @@
 <p id="createStatus" role="status"></p></dialog>
 <p id="pageStatus" class="live-status" role="status" aria-live="polite"></p>
 </main><footer class="live-footer">EWHA FESTA · <a href="./">홈페이지로 돌아가기</a></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="./festival-live.js?v=4"></script><script src="./festival-board.js?v=1"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="./festival-live.js?v=5"></script><script src="./festival-board.js?v=2"></script></body></html>
