@@ -54,3 +54,17 @@
 .calendar-status:empty{display:none}
 @media(max-width:740px){.event-gallery{gap:9px}.event-card-body{padding:10px 11px}.event-card-title{font-size:14px}.calendar-top{padding:12px}.calendar-day{min-height:78px;padding:4px 3px}.calendar-chip{font-size:10px;padding:2px 3px}.calendar-day-details{padding:14px}}
 @media(max-width:520px){.event-gallery{grid-template-columns:1fr;gap:12px}.event-cover{aspect-ratio:16/10}.event-card-title{font-size:16px}.calendar-top{gap:10px}.calendar-month-controls{width:100%;justify-content:space-between}.calendar-month{min-width:94px;font-size:16px}.calendar-filter{gap:4px}.calendar-filter button{padding:6px 7px}.calendar-day,.calendar-blank{min-height:66px}.calendar-chip{font-size:0;min-height:12px;border-left:3px solid var(--entry-color);padding:0 2px;background:color-mix(in srgb,var(--entry-color) 12%,white);border-radius:2px}.calendar-chip::before{content:attr(data-short);font-size:9px;line-height:1.25;font-weight:650}.calendar-more{font-size:10px}.day-number{width:23px;height:23px}.calendar-weekday{padding:7px 2px}.calendar-day-details{padding:12px}.festa-button{padding:7px 9px}}
+
+/* Each week is a shared seven-column grid: day surfaces below, continuous
+   event bars above. Multi-day bars cover the intervening date boundaries. */
+.calendar-week{grid-column:1/-1;display:grid;position:relative;grid-template-columns:repeat(7,minmax(0,1fr));min-height:102px;min-width:0;border-bottom:1px solid #e0ece8;--calendar-heading-height:35px;--calendar-lane-height:25px}
+.calendar-week>.calendar-day,.calendar-week>.calendar-blank{min-height:0;height:auto;border-bottom:0;border-right:1px solid #e0ece8;padding:5px 6px;z-index:0}
+.calendar-week>.week-last-day{border-right:0}
+.calendar-week>.calendar-blank{background:#f7faf9}
+.calendar-span{display:block;z-index:1;align-self:stretch;min-width:0;margin:2px 3px;padding:2px 5px;border:0;border-left:3px solid var(--entry-color);border-radius:4px;background:#e5efeb;background:color-mix(in srgb,var(--entry-color) 20%,white);font:inherit;font-size:11.5px;font-weight:650;line-height:1.45;color:#203c33;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left;cursor:pointer}
+.calendar-span:hover{background:color-mix(in srgb,var(--entry-color) 31%,white)}
+.calendar-span:focus-visible{outline:2px solid #174f40;outline-offset:0}
+.calendar-span.continues-before{border-left:0;border-top-left-radius:0;border-bottom-left-radius:0;margin-left:0}
+.calendar-span.continues-after{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:0}
+@media(max-width:740px){.calendar-week{min-height:79px;--calendar-heading-height:31px;--calendar-lane-height:22px}.calendar-week>.calendar-day,.calendar-week>.calendar-blank{padding:4px 3px}.calendar-span{font-size:10px;margin:1px 2px;padding:2px 4px}}
+@media(max-width:520px){.calendar-week{min-height:66px;--calendar-heading-height:27px;--calendar-lane-height:19px}.calendar-week>.calendar-day,.calendar-week>.calendar-blank{padding:2px}.calendar-span{font-size:10px;padding:1px 3px;line-height:1.35;margin:1px 2px}.calendar-span[data-days="1"]{font-size:0}.calendar-span[data-days="1"]::before{content:attr(data-short);font-size:9px}}

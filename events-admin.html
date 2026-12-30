@@ -26,7 +26,7 @@
 <section id="calendarEditor" hidden><div class="event-form-header"><h2 class="event-admin-title" id="calendarFormTitle">일정 등록</h2><button class="secondary cancel" type="button">← 목록으로</button></div>
 <form class="event-admin-form" id="calendarForm">
 <div><label for="calendarTitle">일정 제목</label><input id="calendarTitle" maxlength="200" required placeholder="예: 대동제 개막"></div>
-<div class="field-grid"><div><label for="calendarType">일정 분류</label><select id="calendarType"><option value="festival">축제</option><option value="event">이벤트</option><option value="committee">축준위 일정</option></select></div><div><label for="calendarColor">일정 색상</label><input type="color" id="calendarColor" value="#23765a"><small>분류별 기본색 또는 직접 선택한 색을 사용해요.</small></div></div>
+<div class="field-grid"><div><label for="calendarType">일정 분류</label><select id="calendarType"><option value="festival">축제</option><option value="event">이벤트</option><option value="committee">축준위</option></select></div><div><label for="calendarColor">일정 색상</label><input type="color" id="calendarColor" value="#23765a"><small>분류별 기본색 또는 직접 선택한 색을 사용해요.</small></div></div>
 <div class="field-grid"><div><label for="calendarStart">시작일</label><input id="calendarStart" type="date" required></div><div><label for="calendarEnd">종료일 (선택)</label><input id="calendarEnd" type="date"><small>비워두면 하루 일정입니다.</small></div></div>
 <div><label for="calendarLocation">장소 (선택)</label><input id="calendarLocation" maxlength="200"></div>
 <div><label for="calendarDescription">상세 설명 (선택)</label><textarea id="calendarDescription" maxlength="5000"></textarea></div>
@@ -34,5 +34,5 @@
 <div class="editor-actions"><button type="submit">일정 저장</button><button type="button" class="danger" id="calendarDelete" hidden>삭제</button></div><p class="form-status" id="calendarFormStatus" role="status"></p>
 </form></section>
 </section></main>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="./events-admin.js?v=2"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="./events-admin.js?v=3"></script>
 </body></html>

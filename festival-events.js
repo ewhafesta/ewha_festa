@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 if(!$('events')||!$('committee-calendar'))return;
 const SUPABASE_URL='https://rmjwvfbhtesmhgmsgzeg.supabase.co',KEY='sb_publishable_WlwaAq0GdR9GWz21lwTMJw_2u8bWki9';
 const client=window.supabase?.createClient(SUPABASE_URL,KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-const types={festival:{label:'축제',color:'#23765a'},event:{label:'이벤트',color:'#c65383'},committee:{label:'축준위 일정',color:'#487eb1'}};
+const types={festival:{label:'축제',color:'#23765a'},event:{label:'이벤트',color:'#c65383'},committee:{label:'축준위',color:'#487eb1'}};
 const safeColor=(c,kind)=>/^#[0-9a-f]{6}$/i.test(c||'')?c:types[kind]?.color||'#23765a';
 const node=(tag,txt,cls)=>{let n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n};
 function button(txt,fn,cls='festa-button'){const n=node('button',txt,cls);n.type='button';n.onclick=fn;return n}
@@ -32,7 +32,53 @@ function setMonth(delta){const d=new Date(Date.UTC(year,month+delta,1));year=d.g
 function activeEntries(){return entries.filter(e=>filter==='all'||e.category===filter)}
 function itemsFor(day){return activeEntries().filter(e=>e.start_date<=day&&e.end_date>=day)}
 function renderDay(){const box=$('calendarDayDetails');box.replaceChildren(node('h3',selected.replaceAll('-','.')+' 일정','calendar-day-heading'));if(!calendarReady){box.append(node('p','일정을 확인하고 있어요.','calendar-empty'));return}const items=itemsFor(selected);if(!items.length){box.append(node('p','등록된 일정이 없어요.','calendar-empty'));return}for(const e of items){const item=node('div',null,'calendar-item');item.style.setProperty('--entry-color',safeColor(e.color,e.category));const label=node('div',null,'calendar-label'),dot=node('span',null,'calendar-type-dot');dot.style.setProperty('--type-color',types[e.category].color);label.append(dot,node('span',types[e.category].label));item.append(label,node('h4',e.title),node('p',dateText(e.start_date,e.end_date)+(e.location?' · '+e.location:''),'event-meta'));if(e.description)item.append(node('p',e.description));const link=safeLink(e.link);if(link){const a=node('a','자세히 보기 ↗');a.href=link;a.target='_blank';a.rel='noopener noreferrer';item.append(a)}box.append(item)}}
-function renderCalendar(){const grid=$('calendarGrid');grid.replaceChildren();$('calendarMonth').textContent=year+'년 '+(month+1)+'월';for(const d of ['일','월','화','수','목','금','토'])grid.append(node('div',d,'calendar-weekday'));const first=new Date(Date.UTC(year,month,1)).getUTCDay(),last=new Date(Date.UTC(year,month+1,0)).getUTCDate();for(let i=0;i<first;i++)grid.append(node('div',null,'calendar-blank'));const current=today();for(let d=1;d<=last;d++){const date=iso(year,month,d),items=itemsFor(date);const cell=button('',()=>{selected=date;renderCalendar();renderDay();grid.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})},'calendar-day');cell.setAttribute('aria-label',date+' 일정 '+items.length+'개');cell.setAttribute('aria-pressed',String(selected===date));if(current===date)cell.classList.add('is-today');cell.append(node('span',String(d),'day-number'));for(const e of items.slice(0,3)){const chip=node('span',types[e.category].label+' · '+e.title,'calendar-chip');chip.title=types[e.category].label+' · '+e.title;chip.dataset.short={festival:'축제',event:'이벤트',committee:'축준위'}[e.category];chip.style.setProperty('--entry-color',safeColor(e.color,e.category));cell.append(chip)}if(items.length>3)cell.append(node('span','+'+(items.length-3),'calendar-more'));grid.append(cell)}for(let i=(first+last)%7;i&&i<7;i++)grid.append(node('div',null,'calendar-blank'));renderDay()}
+// Draw one uninterrupted event bar across the days it occupies in each week.
+// Assign overlapping date ranges separate lanes. At week/month edges, clip only the visible segment.
+function renderCalendar(){
+ const grid=$('calendarGrid');grid.replaceChildren();$('calendarMonth').textContent=year+'년 '+(month+1)+'월';
+ for(const d of ['일','월','화','수','목','금','토'])grid.append(node('div',d,'calendar-weekday'));
+ const first=new Date(Date.UTC(year,month,1)).getUTCDay(),last=new Date(Date.UTC(year,month+1,0)).getUTCDate(),current=today();
+ const selectDate=date=>{selected=date;renderCalendar();grid.querySelector('[aria-pressed=true]')?.focus({preventScroll:true})};
+ const active=activeEntries();
+ for(let offset=0;offset<first+last;offset+=7){
+  const dates=Array.from({length:7},(_,col)=>{const d=offset+col-first+1;return d>=1&&d<=last?iso(year,month,d):null});
+  const weekStart=dates.find(Boolean),weekEnd=[...dates].reverse().find(Boolean);
+  const segments=active.filter(e=>e.start_date<=weekEnd&&e.end_date>=weekStart).map(e=>{
+   const start=dates.findIndex(day=>day&&day>=e.start_date&&day<=e.end_date);
+   let end=start;while(end<6&&dates[end+1]&&dates[end+1]<=e.end_date)end++;
+   return {e,start,end};
+  }).filter(s=>s.start>=0).sort((a,b)=>a.start-b.start||b.end-a.end||String(a.e.id).localeCompare(String(b.e.id)));
+  const lanes=[];
+  for(const segment of segments){let lane=lanes.findIndex(end=>end<segment.start);if(lane<0)lane=lanes.length;lanes[lane]=segment.end;segment.lane=lane;}
+  const week=node('div',null,'calendar-week');
+  week.style.gridTemplateRows=['var(--calendar-heading-height)',...lanes.map(()=> 'var(--calendar-lane-height)'),'minmax(8px,1fr)'].join(' ');
+  for(let col=0;col<7;col++){
+   const date=dates[col];let cell;
+   if(!date)cell=node('div',null,'calendar-blank');
+   else{
+    cell=button('',()=>selectDate(date),'calendar-day');
+    cell.setAttribute('aria-label',date+' 일정 '+itemsFor(date).length+'개');cell.setAttribute('aria-pressed',String(selected===date));
+    if(current===date)cell.classList.add('is-today');cell.append(node('span',String(Number(date.slice(-2))),'day-number'));
+   }
+   cell.style.gridColumn=String(col+1);cell.style.gridRow='1 / -1';
+   if(col===6)cell.classList.add('week-last-day');
+   week.append(cell);
+  }
+  for(const {e,start,end,lane} of segments){
+   const label=types[e.category].label+' · '+e.title;
+   const bar=button(label,()=>selectDate(selected>=dates[start]&&selected<=dates[end]?selected:dates[start]),'calendar-span');
+   bar.title=label+' ('+dateText(e.start_date,e.end_date)+')';
+   bar.setAttribute('aria-label',bar.title);bar.dataset.short=types[e.category].label;
+   bar.dataset.days=String(end-start+1);bar.style.gridColumn=(start+1)+' / '+(end+2);bar.style.gridRow=String(lane+2);
+   bar.style.setProperty('--entry-color',safeColor(e.color,e.category));
+   if(e.start_date<dates[start])bar.classList.add('continues-before');
+   if(e.end_date>dates[end])bar.classList.add('continues-after');
+   week.append(bar);
+  }
+  grid.append(week);
+ }
+ renderDay();
+}
 async function allRows(build){let out=[];for(let i=0;;i+=250){const {data,error}=await build().range(i,i+249);if(error)throw error;out.push(...data);if(data.length<250)return out}}
 async function loadCalendar(){const v=++calendarVersion,[first,last]=monthBounds();entries=[];calendarReady=false;$('calendarStatus').textContent='일정을 불러오고 있어요.';$('calendarRefresh').disabled=true;renderCalendar();
 try{if(!client)throw Error();const [schedules,events]=await Promise.all([allRows(()=>client.from('festival_calendar').select('id,title,category,start_date,end_date,color,location,description').eq('published',true).lte('start_date',last).gte('end_date',first).order('start_date').order('id')),allRows(()=>client.from('festival_events').select('id,title,start_date,end_date,color,location,description,link').eq('published',true).eq('calendar_visible',true).lte('start_date',last).or('end_date.gte.'+first+',and(end_date.is.null,start_date.gte.'+first+')').order('start_date').order('id'))]);if(v!==calendarVersion)return;entries=[...schedules,...events.map(e=>({...e,category:'event',end_date:e.end_date||e.start_date}))].sort((a,b)=>a.start_date.localeCompare(b.start_date)||a.title.localeCompare(b.title));calendarReady=true;$('calendarStatus').textContent='';renderCalendar()}catch{if(v===calendarVersion){$('calendarStatus').textContent='일정을 불러오지 못했어요. 새로고침해 주세요.';$('calendarDayDetails').replaceChildren()}}finally{if(v===calendarVersion)$('calendarRefresh').disabled=false}}

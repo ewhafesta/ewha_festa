@@ -2,7 +2,7 @@
 'use strict';
 const $=id=>document.getElementById(id),status=t=>$('status').textContent=t;
 const SUPABASE_URL='https://rmjwvfbhtesmhgmsgzeg.supabase.co',KEY='sb_publishable_WlwaAq0GdR9GWz21lwTMJw_2u8bWki9',BUCKET='festival-event-images';
-const TYPES={festival:{label:'축제',color:'#23765a'},event:{label:'이벤트',color:'#c65383'},committee:{label:'축준위 일정',color:'#487eb1'}};
+const TYPES={festival:{label:'축제',color:'#23765a'},event:{label:'이벤트',color:'#c65383'},committee:{label:'축준위',color:'#487eb1'}};
 const storage={getItem(k){return localStorage.getItem(k)||sessionStorage.getItem(k)},setItem(k,v){const to=$('remember').checked?localStorage:sessionStorage,other=$('remember').checked?sessionStorage:localStorage;other.removeItem(k);to.setItem(k,v)},removeItem(k){localStorage.removeItem(k);sessionStorage.removeItem(k)}};
 const db=window.supabase?.createClient(SUPABASE_URL,KEY,{auth:{persistSession:true,autoRefreshToken:true,storage}});
 let allowed=false,busy=false,mode=location.hash==='#calendar'?'calendar':'events',page=0,total=0,editing=null,view='list',version=0,authVersion=0,previewUrl=null;
