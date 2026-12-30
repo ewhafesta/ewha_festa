@@ -8,7 +8,7 @@ const news=document.getElementById('news'),board=document.getElementById('faq-bo
 const style=document.createElement('style');style.textContent=css+'.board-controls{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.board-more{display:inline-flex;align-items:center;min-height:36px;padding:7px 13px;border:1px solid #a9c4be;border-radius:6px;background:white;color:#174f40;font-size:13px;font-weight:650;text-decoration:none}.board-more:hover{background:#e5f4f0}';document.head.append(style);
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 const faq=el('section','faq-section');faq.id='faq';faq.setAttribute('aria-labelledby','faq-title');
-const heading=el('div','faq-heading'),h=el('h2','','FAQ');h.id='faq-title';
+const heading=el('div','faq-heading'),h=el('h2','section-title','FAQ');h.id='faq-title';
 const refresh=el('button','faq-refresh','↻ FAQ 새로고침');refresh.type='button';const controls=el('div','board-controls');controls.append(refresh);if(preview){const more=el('a','board-more','더보기');more.href='./faq.html';controls.append(more);}heading.append(h,controls);
 const faqStatus=el('p','faq-status','질문을 불러오고 있어요.');faqStatus.setAttribute('role','status');
 const list=el('div','faq-list');faq.append(heading,faqStatus,list);if(board)board.append(faq);else (document.getElementById('committee-calendar')||news).after(faq);
