@@ -1,0 +1,20 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>현장 소식·라운지 관리 | EWHA FESTA</title>
+<link rel="stylesheet" href="./admin-theme.css?v=1"><link rel="stylesheet" href="./festival-live.css?v=1"></head>
+<body class="admin-dashboard"><header class="admin-header"><div class="admin-header-inner"><a class="admin-brand" href="./admin.html"><img src="./festa-icon-180.png" alt=""> EWHA FESTA · 관리자</a><a class="admin-home" href="./festival-live.html">현장 페이지 ↗</a></div></header>
+<main class="live-main"><h1>현장 소식·라운지 관리</h1><p id="adminStatus" role="status"></p>
+<section id="auth"><h2>관리자 로그인</h2><form id="login" class="admin-form"><label>이메일 <input id="email" type="email" required autocomplete="username"></label><label>비밀번호 <input id="password" type="password" required autocomplete="current-password"></label><label><span><input id="remember" type="checkbox" checked> 로그인 유지하기</span></label><button type="submit" class="live-primary">로그인</button></form></section>
+<section id="panel" hidden><nav class="live-tabs"><a href="./admin.html">공지 관리</a><a href="./faq-admin.html">FAQ 관리</a><a href="./inquiry-admin.html">문의 관리</a><a href="./events-admin.html#events">이벤트 관리</a><a href="./events-admin.html#calendar">캘린더 관리</a><button id="logout" class="live-secondary" type="button">로그아웃</button></nav>
+<section class="live-section"><h2>현장 안내 등록</h2><p class="live-muted">게시한 안내는 설정한 종료 시간까지 표시돼요.</p>
+<form id="updateForm" class="admin-form">
+<label>제목 <input id="title" maxlength="100" required></label>
+<label>분류 <select id="category"><option>공연</option><option>부스</option><option>먹거리</option><option>안내</option><option>기타</option></select></label>
+<label>상태 <select id="updateState"><option>진행 중</option><option>곧 시작</option><option>대기 안내</option><option>현장 안내</option><option>종료</option></select></label>
+<label>장소 <input id="location" maxlength="100"></label>
+<label>안내 내용 <textarea id="message" maxlength="500" required></textarea></label>
+<label>표시 시작 (한국 시간) <input id="starts" type="datetime-local" required></label>
+<label>표시 종료 (한국 시간) <input id="ends" type="datetime-local" required></label>
+<label><span><input id="published" type="checkbox" checked> 홈페이지에 공개</span></label>
+<div class="live-actions"><button class="live-primary" type="submit">저장</button><button class="live-secondary" type="button" id="reset">새 안내 작성</button></div>
+</form><div id="updates" class="live-grid"></div></section>
+<section class="live-section"><div class="live-heading"><h2>벗 모집 검토</h2><button id="reload" class="live-secondary" type="button">↻ 새로고침</button></div><div id="moderation" class="live-grid"></div></section></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="./live-admin.js?v=1"></script></body></html>
