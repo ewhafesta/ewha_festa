@@ -9,7 +9,7 @@ create or replace function public.festa_community_mail_reserve(p_email text,p_ip
 returns boolean language plpgsql security definer set search_path='' as $$
 declare s text; e text; h text; addr inet;
 begin
- if p_email is null or lower(p_email) !~ '^[^@[:space:]]+@ewha[.]ac[.]kr$' or length(p_email)>254 then raise exception '이화 메일 주소를 확인해 주세요.'; end if;
+ if p_email is null or lower(p_email) !~ '^[^@[:space:]]+@(ewha[.]ac[.]kr|ewhain[.]net)$' or length(p_email)>254 then raise exception '이화 메일 주소를 확인해 주세요.'; end if;
  begin addr:=p_ip::inet; exception when others then raise exception '네트워크 정보를 확인할 수 없어요.'; end;
  if addr is null then raise exception '네트워크 정보를 확인할 수 없어요.'; end if;
  select salt into s from festa_guard.settings where id;

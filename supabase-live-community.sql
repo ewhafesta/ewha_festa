@@ -48,7 +48,7 @@ create or replace function festa_guard.student_id() returns uuid
 language plpgsql stable security definer set search_path='' as $$
 declare u uuid:=auth.uid();
 begin
- if u is null or not exists(select 1 from auth.users where id=u and email_confirmed_at is not null and lower(email) ~ '^[^@[:space:]]+@ewha[.]ac[.]kr$') then
+ if u is null or not exists(select 1 from auth.users where id=u and email_confirmed_at is not null and lower(email) ~ '^[^@[:space:]]+@(ewha[.]ac[.]kr|ewhain[.]net)$') then
   raise exception '이화 메일 인증을 먼저 완료해 주세요.' using errcode='42501';
  end if;
  return u;
@@ -78,8 +78,7 @@ begin
  if substring(photo_bytes from 1 for 3)<>decode('ffd8ff','hex') then raise exception '사진 형식을 확인해 주세요.'; end if;
  if p_place is null or p_place not in ('정문','ECC 앞','잔디광장','학생문화관 앞','학생식당 앞','대강당 앞','박물관 앞','스포츠트랙','기타 교내 장소')
   or coalesce(char_length(btrim(p_detail)),0) not between 1 and 60 then raise exception '교내 장소와 상세 장소를 입력해 주세요.'; end if;
- if coalesce(char_length(btrim(p_title)),0) not between 1 and 30 or coalesce(char_length(btrim(p_description)),0) not between 1 and 100
-   or coalesce(array_length(string_to_array(p_description,chr(10)),1),0)>2 then raise exception '제목과 설명을 확인해 주세요. 설명은 최대 2줄이에요.'; end if;
+ if coalesce(char_length(btrim(p_title)),0) not between 1 and 30 or coalesce(char_length(btrim(p_description)),0) not between 1 and 1000 then raise exception '제목과 설명을 확인해 주세요. 설명은 최대 1,000자예요.'; end if;
  if p_kind='lounge' then
   u:=festa_guard.student_id();
   if coalesce(cardinality(p_activities),0) not between 1 and 5 or not p_activities <@ array['공연 같이 보기','부스 같이 돌기','사진 찍기','먹거리 즐기기','축제 산책']::text[]

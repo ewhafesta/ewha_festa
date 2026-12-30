@@ -11,7 +11,7 @@ Deno.serve(async req=>{
   const body=await req.json();
   if(body.action==='status')return reply({ready:Boolean(Deno.env.get('RESEND_API_KEY')&&Deno.env.get('NOTIFY_FROM'))});
   const email=String(body.email||'').trim().toLowerCase();
-  if(!/^[^\s@]+@ewha\.ac\.kr$/.test(email)||email.length>254)return reply({error:'이화 메일을 입력해 주세요.'},400);
+  if(!/^[^\s@]+@(?:ewha\.ac\.kr|ewhain\.net)$/.test(email)||email.length>254)return reply({error:'이화 메일을 입력해 주세요.'},400);
   const forwarded=req.headers.get('x-forwarded-for')?.split(',');
   const ip=forwarded?.at(-1)?.trim();
   if(!ip)return reply({error:'네트워크 정보를 확인할 수 없어요.'},503);

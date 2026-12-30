@@ -31,10 +31,10 @@ function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=
 function clearPhoto(){stopCamera();photo='';$('preview').removeAttribute('src');$('preview').hidden=true;$('retake').hidden=true;$('startCamera').hidden=false}
 $('closeCreate').onclick=()=>$('createDialog').close();
 $('createDialog').addEventListener('close',()=>{clearPhoto();pending=null});
-$('openLive').onclick=()=>open('live').catch(e=>msg(escErr(e)));
+
 $('openCreate').onclick=()=>open('lounge').catch(e=>msg(escErr(e)));
 $('emailForm').onsubmit=async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;try{
- email=$('studentEmail').value.trim().toLowerCase();if(!/^[^\s@]+@ewha\.ac\.kr$/.test(email))throw Error('이화 메일 주소를 입력해 주세요.');
+ email=$('studentEmail').value.trim().toLowerCase();if(!/^[^\s@]+@(?:ewha\.ac\.kr|ewhain\.net)$/.test(email))throw Error('이화 메일 주소를 입력해 주세요.');
  if(!db)throw Error('연결을 불러오지 못했어요.');
  const res=await fetch('https://rmjwvfbhtesmhgmsgzeg.supabase.co/functions/v1/community-otp',{method:'POST',headers:{apikey:'sb_publishable_WlwaAq0GdR9GWz21lwTMJw_2u8bWki9','Content-Type':'application/json'},body:JSON.stringify({email})});const result=await res.json();if(!res.ok||!result.sent)throw Error(result.error||'메일을 보내지 못했어요.');
  $('codeForm').hidden=false;dialogMsg('메일로 보낸 6자리 번호를 입력해 주세요.');
@@ -61,7 +61,7 @@ $('capacity').replaceChildren(...[2,3,4,5,6].map(a=>{const o=node('option',a+'�
 $('createForm').onsubmit=async e=>{e.preventDefault();const b=e.currentTarget.querySelector('[type=submit]');b.disabled=true;try{
  const description=$('description').value.trim(),acts=[...$('activityChecks').querySelectorAll('input:checked')].map(i=>i.value);
  if(!photo||photo.length>400000)throw Error('현장 사진을 다시 촬영해 주세요.');
- if(description.split('\n').length>2)throw Error('설명은 최대 2줄로 적어 주세요.');
+ if(description.length>1000)throw Error('설명은 최대 1,000자로 적어 주세요.');
  if(kind==='lounge'&&!acts.length)throw Error('함께할 활동을 하나 이상 선택해 주세요.');
  const meet=kind==='lounge'?new Date($('meetAt').value+':00+09:00'):null;
  if(meet&&!Number.isFinite(meet.getTime()))throw Error('시간을 확인해 주세요.');
@@ -98,5 +98,5 @@ async function official(){try{const r=await db.from('festa_live_updates').select
  }catch{}}
 $('refreshLounge').onclick=()=>load('lounge');
 $('moreMine').onclick=async()=>{pages.mine++;try{const rows=await rpc('festa_community_list',{p_kind:'lounge',p_page:pages.mine,p_mine:true});$('mineList').append(...rows.slice(0,10).map(card));$('moreMine').hidden=rows.length<=10}catch(e){msg(escErr(e))}};
-load('live');load('lounge');load('mine');official();
+load('lounge');load('mine');official();
 })();
