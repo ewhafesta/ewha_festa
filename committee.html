@@ -103,6 +103,7 @@ committeeTabs.forEach((tab,i)=>{
     e.preventDefault();selectCommitteeTab(committeeTabs[next],true);
   });
 });
+if(new URLSearchParams(location.search).get('tab')==='support')selectCommitteeTab(document.getElementById('tab-support'));
 async function copyEmail(address,statusId){
   const status=$(statusId);
   let copied=false;
