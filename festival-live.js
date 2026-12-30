@@ -1,51 +1,102 @@
 (() => {
 'use strict';
-const $=id=>document.getElementById(id),db=window.supabase?.createClient('https://rmjwvfbhtesmhgmsgzeg.supabase.co','sb_publishable_WlwaAq0GdR9GWz21lwTMJw_2u8bWki9',{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false}});
-const activities=['공연 같이 보기','부스 같이 돌기','사진 찍기','먹거리 즐기기','축제 산책'],places=['정문','ECC 앞','잔디광장','학생문화관 앞','학생식당 앞','대강당 앞'];
-const node=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!=null)n.textContent=txt;if(cls)n.className=cls;return n};
-const button=(txt,fn,cls='live-secondary')=>{const b=node('button',txt,cls);b.type='button';b.onclick=fn;return b};
-const empty=(box,txt)=>box.replaceChildren(node('p',txt,'live-empty'));
-const status=txt=>{$('pageStatus').textContent=txt};
-let token=null;
-try{token=localStorage.getItem('ewha-festa-lounge-token');if(!token){token=crypto.randomUUID();localStorage.setItem('ewha-festa-lounge-token',token)}}catch{token=null}
-if(!/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(token||''))token=null;
+const $=id=>document.getElementById(id);
+const db=window.supabase?.createClient('https://rmjwvfbhtesmhgmsgzeg.supabase.co','sb_publishable_WlwaAq0GdR9GWz21lwTMJw_2u8bWki9',{auth:{storageKey:'ewha-festa-community-auth',persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const activities=['공연 같이 보기','부스 같이 돌기','사진 찍기','먹거리 즐기기','축제 산책'];
+const places=['정문','ECC 앞','잔디광장','학생문화관 앞','학생식당 앞','대강당 앞','박물관 앞','스포츠트랙','기타 교내 장소'];
+const node=(tag,t,cls)=>{const n=document.createElement(tag);if(t!=null)n.textContent=t;if(cls)n.className=cls;return n};
+const btn=(t,fn,cls='live-secondary')=>{const b=node('button',t,cls);b.type='button';b.onclick=fn;return b};
+const msg=t=>$('pageStatus').textContent=t;
+const dialogMsg=t=>$('createStatus').textContent=t;
 const fmt=t=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}).format(new Date(t));
 const local=t=>new Date(t+9*3600000).toISOString().slice(0,16);
 async function rpc(name,args){if(!db)throw Error('연결을 불러오지 못했어요.');const {data,error}=await db.rpc(name,args);if(error)throw error;return data}
-let filter='전체',liveRows=[],liveVersion=0,loungeVersion=0;
-const categories=['전체','공연','부스','먹거리','안내','기타'];
-function drawFilters(){const f=$('liveFilters');f.replaceChildren(...categories.map(c=>{const b=button(c,()=>{filter=c;drawFilters();drawLive()});b.setAttribute('aria-pressed',String(c===filter));return b}))}
-function drawLive(){const rows=liveRows.filter(r=>filter==='전체'||r.category===filter),box=$('liveList');if(!rows.length)return empty(box,'현재 표시할 현장 안내가 없어요.');box.replaceChildren(...rows.map(r=>{const card=node('article',null,'live-card');card.append(node('span',r.status+' · '+r.category,'live-tag'),node('h3',r.title),node('p',r.message),node('p',[r.place,fmt(r.starts_at)+' ~ '+fmt(r.ends_at)].filter(Boolean).join(' · '),'live-meta'));return card}))}
-async function loadLive(){const v=++liveVersion;$('refreshLive').disabled=true;empty($('liveList'),'현장 안내를 불러오고 있어요.');try{
- if(!db)throw Error();const now=new Date(),until=new Date(now.getTime()+12*3600000).toISOString();
- const {data,error}=await db.from('festa_live_updates').select('id,title,category,message,place,status,starts_at,ends_at').eq('published',true).gt('ends_at',now.toISOString()).lte('starts_at',until).order('starts_at').limit(100);
- if(error)throw error;if(v!==liveVersion)return;liveRows=data||[];drawLive();
- }catch{if(v===liveVersion)empty($('liveList'),'현장 안내를 불러오지 못했어요. 다시 시도해 주세요.')}finally{if(v===liveVersion)$('refreshLive').disabled=false}}
-async function action(name,args,msg){try{await rpc(name,args);status(msg);await loadLounge()}catch(e){status(e.message||'처리하지 못했어요.')}}
-function loungeCard(r,mine){const card=node('article',null,'live-card');card.append(node('span',r.state==='pending'?'검토 중':r.state==='rejected'?'반려':r.state==='closed'?'종료':r.joined_count>=r.capacity?'모집 마감':'모집 중','live-tag'),node('h3',r.activity),node('p',r.nickname+'의 모임'),node('p',fmt(r.meet_at)+' · '+r.place,'live-meta'),node('p',r.joined_count+' / '+r.capacity+'명','live-meta'));
- const actions=node('div',null,'live-actions');
- if(token&&r.is_owner&&['pending','approved'].includes(r.state))actions.append(button('모집 종료',()=>{if(confirm('이 모집을 종료할까요?'))action('festa_lounge_close',{p_id:r.id,p_token:token},'모집을 종료했어요.')}));
- else if(token&&r.state==='approved'&&new Date(r.meet_at)>new Date()){
-  if(r.joined)actions.append(button('참여 취소',()=>action('festa_lounge_join',{p_id:r.id,p_token:token,p_join:false},'참여를 취소했어요.')));
-  else{const b=button('참여하기',()=>action('festa_lounge_join',{p_id:r.id,p_token:token,p_join:true},'모임에 참여했어요.'),'live-primary');b.disabled=r.joined_count>=r.capacity;actions.append(b)}
-  actions.append(button('신고',()=>{if(confirm('이 모집을 관리자에게 신고할까요?'))action('festa_lounge_report',{p_id:r.id,p_token:token},'신고를 전달했어요.')}))
- }
- card.append(actions);return card}
-async function loadLounge(){const v=++loungeVersion;$('refreshLounge').disabled=true;empty($('loungeList'),'모임을 불러오고 있어요.');try{
- const [publicRows,mine]=await Promise.all([rpc('festa_lounge_list',{p_token:token,p_mine:false}),token?rpc('festa_lounge_list',{p_token:token,p_mine:true}):Promise.resolve([])]);
- if(v!==loungeVersion)return;
- if(publicRows?.length)$('loungeList').replaceChildren(...publicRows.map(r=>loungeCard(r,false)));else empty($('loungeList'),'아직 모집 중인 모임이 없어요.');
- if(mine?.length)$('mineList').replaceChildren(...mine.map(r=>loungeCard(r,true)));else empty($('mineList'),'내가 만든·참여한 모임이 없어요.');
- }catch{if(v===loungeVersion)empty($('loungeList'),'모임을 불러오지 못했어요. 다시 시도해 주세요.')}finally{if(v===loungeVersion)$('refreshLounge').disabled=false}}
-for(const [id,values] of [['activity',activities],['place',places]])$(id).replaceChildren(...values.map(v=>{const o=node('option',v);o.value=v;return o}));
-$('capacity').replaceChildren(...[2,3,4,5,6].map(v=>{const o=node('option',v+'명');o.value=String(v);return o}));
-$('openCreate').onclick=()=>{if(!token){status('이 브라우저에서 저장소를 사용할 수 없어 모집할 수 없어요.');return}const now=Date.now();$('meetAt').min=local(now+10*60000);$('meetAt').max=local(now+48*3600000);$('meetAt').value=local(now+30*60000);$('createStatus').textContent='';$('createDialog').showModal()};
+let kind='lounge',stream=null,photo='',email='',pending=null,session=null;
+const pages={live:0,lounge:0,mine:0};
+const escErr=e=>e?.message||'처리하지 못했어요. 다시 시도해 주세요.';
+function showForm(){ $('verifySection').hidden=true;$('createForm').hidden=false; }
+async function open(type,action=null){
+ kind=type;pending=action;dialogMsg('');$('createForm').reset();clearPhoto();
+ $('dialogTitle').textContent=action?'이화 메일 인증':type==='lounge'?'벗 모집하기':'익명 현장 글쓰기';
+ $('activityField').hidden=type!=='lounge'||!!action;$('meetFields').hidden=type!=='lounge'||!!action;
+ $('createForm').hidden=type==='lounge';
+ $('verifySection').hidden=type!=='lounge';
+ $('codeForm').hidden=true;$('emailForm').hidden=false;
+ if(type==='lounge'&&db){const r=await db.auth.getSession();session=r.data.session}
+ if(type==='live'||session){$('verifySection').hidden=true;if(action){await action();return}showForm()}
+ const now=Date.now();$('meetAt').min=local(now+10*60000);$('meetAt').max=local(now+48*3600000);$('meetAt').value=local(now+30*60000);
+ $('createDialog').showModal();
+}
+function stopCamera(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}$('camera').srcObject=null;$('camera').hidden=true;$('takePhoto').hidden=true}
+function clearPhoto(){stopCamera();photo='';$('preview').removeAttribute('src');$('preview').hidden=true;$('retake').hidden=true;$('startCamera').hidden=false}
 $('closeCreate').onclick=()=>$('createDialog').close();
-$('createForm').onsubmit=async e=>{e.preventDefault();const save=e.currentTarget.querySelector('[type=submit]');save.disabled=true;$('createStatus').textContent='';try{
- const meet=new Date($('meetAt').value+':00+09:00');if(!Number.isFinite(meet.getTime()))throw Error('시간을 확인해 주세요.');
- await rpc('festa_lounge_create',{p_token:token,p_nickname:$('nickname').value.trim(),p_activity:$('activity').value,p_place:$('place').value,p_meet_at:meet.toISOString(),p_capacity:Number($('capacity').value)});
- $('createDialog').close();$('createForm').reset();status('모집글을 제출했어요. 관리자 검토 후 공개돼요.');await loadLounge();
- }catch(ex){$('createStatus').textContent=ex.message||'등록하지 못했어요.'}finally{save.disabled=false}};
-$('refreshLive').onclick=loadLive;$('refreshLounge').onclick=loadLounge;
-drawFilters();loadLive();loadLounge();
+$('createDialog').addEventListener('close',()=>{clearPhoto();pending=null});
+$('openLive').onclick=()=>open('live').catch(e=>msg(escErr(e)));
+$('openCreate').onclick=()=>open('lounge').catch(e=>msg(escErr(e)));
+$('emailForm').onsubmit=async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;try{
+ email=$('studentEmail').value.trim().toLowerCase();if(!/^[^\s@]+@ewha\.ac\.kr$/.test(email))throw Error('이화 메일 주소를 입력해 주세요.');
+ if(!db)throw Error('연결을 불러오지 못했어요.');
+ const res=await fetch('https://rmjwvfbhtesmhgmsgzeg.supabase.co/functions/v1/community-otp',{method:'POST',headers:{apikey:'sb_publishable_WlwaAq0GdR9GWz21lwTMJw_2u8bWki9','Content-Type':'application/json'},body:JSON.stringify({email})});const result=await res.json();if(!res.ok||!result.sent)throw Error(result.error||'메일을 보내지 못했어요.');
+ $('codeForm').hidden=false;dialogMsg('메일로 보낸 6자리 번호를 입력해 주세요.');
+ }catch(ex){dialogMsg(escErr(ex))}finally{b.disabled=false}};
+$('codeForm').onsubmit=async e=>{e.preventDefault();const b=e.currentTarget.querySelector('button');b.disabled=true;try{
+ const r=await db.auth.verifyOtp({email,token:$('otp').value,type:'email'});if(r.error)throw r.error;session=r.data.session;
+ dialogMsg('인증했어요.');if(pending){const fn=pending;pending=null;$('createDialog').close();await fn()}else showForm();
+ }catch(ex){dialogMsg(escErr(ex))}finally{b.disabled=false}};
+$('startCamera').onclick=async()=>{try{
+ if(!navigator.mediaDevices?.getUserMedia)throw Error('카메라를 사용할 수 없는 브라우저예요. HTTPS 주소를 지원하는 브라우저에서 열어 주세요.');
+ stopCamera();stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});
+ if(!$('createDialog').open){stopCamera();return}
+ $('camera').srcObject=stream;$('camera').hidden=false;$('takePhoto').hidden=false;$('startCamera').hidden=true;dialogMsg('');
+ }catch(e){dialogMsg(e.name==='NotAllowedError'?'카메라 권한을 허용해 주세요.':escErr(e))}};
+$('takePhoto').onclick=()=>{const v=$('camera');if(!v.videoWidth){dialogMsg('카메라가 준비되면 다시 눌러 주세요.');return}
+ const c=document.createElement('canvas'),scale=Math.min(1,720/v.videoWidth,720/v.videoHeight);c.width=Math.round(v.videoWidth*scale);c.height=Math.round(v.videoHeight*scale);c.getContext('2d').drawImage(v,0,0,c.width,c.height);
+ photo=c.toDataURL('image/jpeg',.72);if(photo.length>400000)photo=c.toDataURL('image/jpeg',.45);
+ stopCamera();$('preview').src=photo;$('preview').hidden=false;$('retake').hidden=false;dialogMsg('촬영한 사진을 확인해 주세요.');
+};
+$('retake').onclick=clearPhoto;
+$('activityChecks').replaceChildren(...activities.map(a=>{const l=node('label'),i=node('input');i.type='checkbox';i.value=a;l.append(i,document.createTextNode(a));return l}));
+$('place').replaceChildren(...places.map(a=>{const o=node('option',a);o.value=a;return o}));
+$('capacity').replaceChildren(...[2,3,4,5,6].map(a=>{const o=node('option',a+'명');o.value=a;return o}));
+$('createForm').onsubmit=async e=>{e.preventDefault();const b=e.currentTarget.querySelector('[type=submit]');b.disabled=true;try{
+ const description=$('description').value.trim(),acts=[...$('activityChecks').querySelectorAll('input:checked')].map(i=>i.value);
+ if(!photo||photo.length>400000)throw Error('현장 사진을 다시 촬영해 주세요.');
+ if(description.split('\n').length>2)throw Error('설명은 최대 2줄로 적어 주세요.');
+ if(kind==='lounge'&&!acts.length)throw Error('함께할 활동을 하나 이상 선택해 주세요.');
+ const meet=kind==='lounge'?new Date($('meetAt').value+':00+09:00'):null;
+ if(meet&&!Number.isFinite(meet.getTime()))throw Error('시간을 확인해 주세요.');
+ await rpc('festa_community_create',{p_kind:kind,p_activities:kind==='lounge'?acts:[],p_title:$('postTitle').value.trim(),p_description:description,p_place:$('place').value,p_detail:$('detail').value.trim(),p_meet_at:meet?.toISOString()||null,p_capacity:kind==='lounge'?Number($('capacity').value):null,p_photo:photo,p_consent:$('rights').checked});
+ $('createDialog').close();pages[kind]=0;msg('글을 공개했어요.');await load(kind);if(kind==='lounge')await load('mine');
+ }catch(ex){dialogMsg(escErr(ex))}finally{b.disabled=false}};
+async function act(name,args,notice){try{await rpc(name,args);msg(notice);await load('lounge');await load('mine')}catch(e){msg(escErr(e))}}
+function requireLogin(fn){return async()=>{const r=await db.auth.getSession();if(r.data.session)await fn();else await open('lounge',fn)}}
+function card(r){
+ const c=node('article',null,'live-card'),im=node('img',null,'community-photo');im.src=r.photo;im.alt='작성자가 촬영한 교내 현장 사진';im.loading='lazy';
+ c.append(im,node('span',r.kind==='lounge'?(r.closed?'모집 종료':'벗 모집'):'익명 현장 소식','live-tag'),node('h3',r.title),node('p',r.description,'community-desc'),node('p',r.place+' · '+r.place_detail,'live-meta'),node('p',fmt(r.created_at),'live-meta'));
+ if(r.kind==='lounge'){c.append(node('p',(r.activities||[]).join(' · '),'live-meta'),node('p',fmt(r.meet_at)+' · '+r.joined_count+'/'+r.capacity+'명','live-meta'))}
+ const a=node('div',null,'live-actions');
+ if(r.kind==='lounge'&&!r.closed&&new Date(r.meet_at)>new Date()){
+  if(r.is_owner)a.append(btn('모집 종료',requireLogin(()=>act('festa_community_close',{p_id:r.id},'모집을 종료했어요.'))));
+  else {const b=btn(r.joined?'참여 취소':'참여하기',requireLogin(()=>act('festa_community_join',{p_id:r.id,p_join:!r.joined},'참여 상태를 변경했어요.')));b.disabled=!r.joined&&r.joined_count>=r.capacity;a.append(b)}
+ }
+ a.append(btn('신고',async()=>{if(confirm('이 글을 신고할까요?')){try{await rpc('festa_community_report',{p_id:r.id});msg('신고를 전달했어요.')}catch(e){msg(escErr(e))}}}));c.append(a);return c
+}
+async function load(type){
+ const id=type==='live'?'liveList':type==='lounge'?'loungeList':'mineList',box=$(id);
+ try{
+ const rows=await rpc('festa_community_list',{p_kind:type==='mine'?'lounge':type,p_page:pages[type],p_mine:type==='mine'});
+ const data=rows||[];box.replaceChildren(...(data.length?data.slice(0,10).map(card):[node('p','아직 게시글이 없어요.','live-empty')]));
+ if(type==='mine'){$('moreMine').hidden=data.length<=10;return}
+ const pager=$(type+'Pager');pager.replaceChildren();
+ if(pages[type]>0)pager.append(btn('이전',()=>{pages[type]--;load(type)}));
+ if(data.length>10)pager.append(btn('다음',()=>{pages[type]++;load(type)}));
+ if(pages[type]>0)pager.prepend(node('span',(pages[type]+1)+'페이지'));
+ }catch(e){box.replaceChildren(node('p',escErr(e),'live-empty'))}
+}
+async function official(){try{const r=await db.from('festa_live_updates').select('title,message,place,status,starts_at,ends_at').eq('published',true).gt('ends_at',new Date().toISOString()).order('starts_at').limit(50);if(r.error)throw r.error;
+ $('officialList').replaceChildren(...(r.data?.length?r.data.map(x=>{const c=node('article',null,'live-card');c.append(node('h3',x.title),node('p',x.message),node('p',[x.place,fmt(x.starts_at)+' ~ '+fmt(x.ends_at)].join(' · '),'live-meta'));return c}):[node('p','공식 안내가 없어요.','live-empty')]));
+ }catch{}}
+$('refreshLounge').onclick=()=>load('lounge');
+$('moreMine').onclick=async()=>{pages.mine++;try{const rows=await rpc('festa_community_list',{p_kind:'lounge',p_page:pages.mine,p_mine:true});$('mineList').append(...rows.slice(0,10).map(card));$('moreMine').hidden=rows.length<=10}catch(e){msg(escErr(e))}};
+load('live');load('lounge');load('mine');official();
 })();

@@ -1,30 +1,39 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>벗 만남 라운지 · 지금 축제는? | EWHA FESTA</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css">
-<link rel="stylesheet" href="./festival-live.css?v=1"></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>벗과 함께 · 지금 축제는? | EWHA FESTA</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="./festival-live.css?v=2"></head>
 <body><header class="live-header"><a class="live-brand" href="./"><img src="./festa-icon-180.png" alt=""> EWHA FESTA</a><a href="./">홈으로 ↗</a></header>
 <main class="live-main">
-<div class="live-hero"><p class="live-eyebrow">EWHA FESTA · ON SITE</p><h1>벗과 함께, 지금 축제는?</h1><p>함께 축제를 즐길 벗을 만나고 현장 소식을 확인해요.</p></div>
+<div class="live-hero"><p class="live-eyebrow">EWHA FESTA · ON SITE</p><h1>벗과 함께, 지금 축제는?</h1><p>함께 축제를 즐길 벗을 만나고 현장 소식을 나눠요.</p></div>
 <nav class="live-tabs" aria-label="현장 메뉴"><a href="#now">지금 축제는?</a><a href="#lounge">벗 만남 라운지</a></nav>
-<section id="now" class="live-section"><div class="live-heading"><div><p class="live-eyebrow">LIVE BOARD</p><h2>지금 축제는?</h2></div><button id="refreshLive" class="live-secondary" type="button">↻ 새로고침</button></div>
-<p class="live-muted">축제준비위원회가 확인한 현장 안내예요.</p><div id="liveFilters" class="live-filters" aria-label="소식 분류"></div><div id="liveList" class="live-grid" aria-live="polite"></div></section>
+<section id="now" class="live-section"><div class="live-heading"><div><p class="live-eyebrow">LIVE BOARD</p><h2>지금 축제는?</h2></div><button id="openLive" class="live-primary" type="button">＋ 현장 글쓰기</button></div>
+<p class="live-muted">누구나 익명으로 교내 현장 소식을 바로 올릴 수 있어요.</p>
+<div id="liveList" class="live-grid" aria-live="polite"></div><nav id="livePager" class="community-pager" aria-label="현장 글 페이지"></nav>
+<details class="mine-panel"><summary>축제준비위원회 공식 안내</summary><div id="officialList" class="live-grid"></div></details></section>
 <section id="lounge" class="live-section"><div class="live-heading"><div><p class="live-eyebrow">BUDDY LOUNGE</p><h2>벗 만남 라운지</h2></div><button type="button" id="openCreate" class="live-primary">＋ 모집하기</button></div>
-<p class="live-muted">공연, 부스, 사진을 함께 즐길 벗을 찾아요. 모집글은 관리자 확인 후 공개돼요.</p>
-<div class="live-safety">공개된 교내 장소에서만 만나요. 실명, 전화번호, SNS 아이디는 적지 마세요. 이 기능은 재학생 인증을 제공하지 않아요.</div>
-<div class="live-heading"><h3>모집 중인 모임</h3><button id="refreshLounge" class="live-secondary" type="button">↻ 새로고침</button></div>
-<div id="loungeList" class="live-grid" aria-live="polite"></div>
-<details class="mine-panel"><summary>내가 만든·참여한 모임</summary><div id="mineList" class="live-grid" aria-live="polite"></div></details>
+<p class="live-muted">이화 메일을 인증하고 함께 축제를 즐길 벗을 찾아요. 등록 즉시 공개돼요.</p>
+<div class="live-safety">교내 공개 장소에서 만나요. 전화번호, 실명, SNS 아이디는 적지 마세요. 이화 메일 인증은 현재 재학 여부를 보증하지 않아요.</div>
+<div class="live-heading"><h3>최신 모집</h3><button id="refreshLounge" class="live-secondary" type="button">↻ 새로고침</button></div>
+<div id="loungeList" class="live-grid" aria-live="polite"></div><nav id="loungePager" class="community-pager" aria-label="모집 페이지"></nav>
+<details class="mine-panel"><summary>내가 만든·참여한 모임</summary><div id="mineList" class="live-grid"></div><button id="moreMine" class="live-secondary" type="button" hidden>더 보기</button></details>
 </section>
-<dialog id="createDialog"><div class="dialog-head"><h2>벗 모집하기</h2><button type="button" id="closeCreate" class="live-secondary">닫기</button></div>
-<form id="createForm" class="live-form">
-<label>닉네임 <input id="nickname" maxlength="20" required placeholder="예: 봄벗" autocomplete="off"></label>
-<label>함께할 활동 <select id="activity"></select></label>
-<label>만날 장소 <select id="place"></select></label>
-<label>만날 시간 (한국 시간) <input id="meetAt" type="datetime-local" required></label>
-<label>전체 인원 (나 포함) <select id="capacity"></select></label>
-<label class="consent"><input type="checkbox" required> 공개 장소에서 만나고 개인정보를 적지 않는 데 동의해요.</label>
-<p id="createStatus" role="status"></p><button type="submit" class="live-primary">검토 요청하기</button>
-</form></dialog>
+<dialog id="createDialog"><div class="dialog-head"><h2 id="dialogTitle">글쓰기</h2><button type="button" id="closeCreate" class="live-secondary">닫기</button></div>
+<section id="verifySection" hidden><h3>이화 메일 인증</h3><p class="live-muted">이화 메일로 받은 6자리 번호를 입력해 주세요.</p>
+<form id="emailForm" class="live-form"><label>이화 메일 <input id="studentEmail" type="email" autocomplete="email" required placeholder="아이디@ewha.ac.kr"></label><button class="live-secondary" type="submit">인증번호 보내기</button></form>
+<form id="codeForm" class="live-form" hidden><label>6자리 인증번호 <input id="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button class="live-primary" type="submit">인증하기</button></form></section>
+<form id="createForm" class="live-form" hidden>
+<fieldset id="activityField"><legend>함께할 활동 · 여러 개 선택</legend><div id="activityChecks" class="community-checks"></div></fieldset>
+<label>제목 <input id="postTitle" maxlength="30" required placeholder="짧은 제목"></label>
+<label>간단한 설명 · 최대 2줄 <textarea id="description" maxlength="100" rows="2" required placeholder="함께할 내용이나 현장 상황을 적어 주세요."></textarea></label>
+<label>교내 장소 <select id="place" required></select></label>
+<label>상세 장소 <input id="detail" maxlength="60" required placeholder="예: ECC 지하 1층 입구"></label>
+<div id="meetFields"><label>만날 시간 (한국 시간) <input id="meetAt" type="datetime-local"></label><label>전체 인원 (나 포함) <select id="capacity"></select></label></div>
+<fieldset><legend>지금 현장 사진 · 필수</legend><p class="live-muted">카메라로 지금 교내 장소를 촬영해 주세요. 사람의 얼굴이나 개인정보가 보이지 않게 해주세요.</p>
+<button id="startCamera" class="live-secondary" type="button">카메라 켜기</button>
+<video id="camera" autoplay playsinline muted hidden></video><button id="takePhoto" class="live-secondary" type="button" hidden>사진 촬영</button>
+<img id="preview" alt="촬영한 현장 사진 미리보기" hidden><button id="retake" class="live-secondary" type="button" hidden>다시 촬영</button></fieldset>
+<label class="consent"><input id="rights" type="checkbox" required> 본인이 직접 촬영했고 공개할 권리가 있는 사진과 글만 올립니다. 타인의 저작권·초상권·개인정보를 침해하지 않으며, 식별 가능한 사람이 있다면 공개 동의를 받았습니다. 글과 사진이 누구나 볼 수 있도록 즉시 공개되고 신고·삭제될 수 있음에 동의합니다.</label>
+<button type="submit" class="live-primary">즉시 게시하기</button></form>
+<p id="createStatus" role="status"></p></dialog>
 <p id="pageStatus" class="live-status" role="status" aria-live="polite"></p>
 </main><footer class="live-footer">EWHA FESTA · <a href="./">홈페이지로 돌아가기</a></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="./festival-live.js?v=1"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="./festival-live.js?v=2"></script></body></html>

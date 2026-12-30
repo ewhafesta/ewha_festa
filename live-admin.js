@@ -12,11 +12,18 @@ function reset(){editing=null;$('updateForm').reset();$('starts').value=local(Da
 async function auth(){if(!db){status('연결을 불러오지 못했어요.');return}const {data:{session}}=await db.auth.getSession();let ok=false;if(session){const r=await db.rpc('is_festival_admin');ok=!r.error&&r.data===true}
  allowed=ok;$('auth').hidden=ok;$('panel').hidden=!ok;if(ok){status('관리자 로그인 완료');await load()}else if(session)status('관리자 권한이 없는 계정이에요.');}
 async function load(){if(!allowed)return;try{
- const [u,m]=await Promise.all([db.from('festa_live_updates').select('*').order('updated_at',{ascending:false}).limit(100),db.rpc('festa_lounge_moderate_list')]);
+ const [u,m]=await Promise.all([db.from('festa_live_updates').select('*').order('updated_at',{ascending:false}).limit(100),db.rpc('festa_community_admin_list')]);
  if(u.error)throw u.error;if(m.error)throw m.error;
  $('updates').replaceChildren(...(u.data||[]).map(r=>{const c=node('article',null,'live-card');c.append(node('span',(r.published?'공개':'비공개')+' · '+r.status,'live-tag'),node('h3',r.title),node('p',fmt(r.starts_at)+' ~ '+fmt(r.ends_at),'live-meta'),btn('수정',()=>{editing=r.id;for(const k of ['title','category','message'])$(k).value=r[k];$('location').value=r.place;$('updateState').value=r.status;$('starts').value=local(r.starts_at);$('ends').value=local(r.ends_at);$('published').checked=r.published;$('updateForm').scrollIntoView({block:'start'})}),btn(r.published?'비공개로 전환':'공개하기',()=>run(async()=>{const {error}=await db.from('festa_live_updates').update({published:!r.published,updated_at:new Date().toISOString()}).eq('id',r.id);if(error)throw error;await load()})));return c}));
- const rows=m.data||[];const visible=rows.filter(r=>['pending','approved'].includes(r.state)||r.reports>0);
- $('moderation').replaceChildren(...(visible.length?visible.map(r=>{const c=node('article',null,'live-card');c.append(node('span',r.state+' · 신고 '+r.reports+'건','live-tag'),node('h3',r.activity),node('p',r.nickname+' · '+r.place),node('p',fmt(r.meet_at)+' · '+r.capacity+'명','live-meta'));for(const [label,state] of [['승인','approved'],['반려','rejected'],['종료','closed']])c.append(btn(label,()=>run(async()=>{const a=await db.rpc('festa_lounge_moderate',{p_id:r.id,p_state:state});if(a.error)throw a.error;await load()})));return c}):[node('p','검토할 모집글이 없어요.','live-empty')]));
+ const rows=m.data||[];
+ $('moderation').replaceChildren(...(rows.length?rows.map(r=>{
+  const c=node('article',null,'live-card'),im=node('img',null,'community-photo');im.src=r.photo;im.alt='현장 사진';im.loading='lazy';
+  c.append(im,node('span',(r.kind==='lounge'?'벗 모집':'익명 현장 글')+' · '+(r.hidden_at?'삭제됨':'공개')+' · 신고 '+r.reports+'건'+(r.banned?' · IP 차단됨':''),'live-tag'),node('h3',r.title),node('p',r.description),node('p',r.place+' · '+r.place_detail,'live-meta'));
+  const actions=node('div',null,'live-actions');
+  const moderate=(action)=>run(async()=>{const a=await db.rpc('festa_community_moderate',{p_id:r.id,p_action:action});if(a.error)throw a.error;status('처리했어요.');await load()});
+  actions.append(btn(r.hidden_at?'복구':'즉시 삭제',()=>moderate(r.hidden_at?'restore':'hide')),btn(r.banned?'IP 차단 해제':'IP 차단',()=>{if(confirm(r.banned?'이 IP 차단을 해제할까요?':'이 글을 작성한 IP의 게시와 참여를 차단할까요?'))moderate(r.banned?'unban':'ban')}));
+  c.append(actions);return c;
+ }):[node('p','관리할 게시글이 없어요.','live-empty')]));
  }catch(e){status(e.message||'목록을 불러오지 못했어요.')}}
 async function run(fn){try{await fn()}catch(e){status(e.message||'처리하지 못했어요.')}}
 $('login').onsubmit=async e=>{e.preventDefault();await run(async()=>{const r=await db.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(r.error)throw r.error;$('password').value='';await auth()})};
