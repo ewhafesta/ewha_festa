@@ -19,3 +19,16 @@
 .board-comment-form{display:grid;gap:.5rem;margin:.7rem 0}
 .board-body{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:600px){.board-filters{display:grid;grid-template-columns:1fr 1fr}.board-filters label:nth-child(3){grid-column:1/-1}.board-filters button{grid-column:1/-1}}
+
+
+/* Compact live post list and detail view */
+#liveList,#officialList{grid-template-columns:minmax(0,1fr);gap:7px}
+.live-entry{min-width:0}
+.live-entry-title{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;padding:13px 16px;border:1px solid #d3e4d7;border-radius:13px;background:#f6faf4;color:#183e31;text-align:left;font-weight:700;cursor:pointer;overflow-wrap:anywhere}
+.live-entry-title::after{content:"›";flex:none;color:#397456;font-size:1.35rem}
+.live-entry-title:hover{background:#e6f2e7}
+.live-detail{width:min(92vw,620px);max-height:88vh;padding:clamp(16px,4vw,26px)}
+.live-detail-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.live-detail-head h2{font-size:1.4rem;overflow-wrap:anywhere;margin:0}
+.live-detail-head button{flex:none}
+.live-detail .live-card{background:#f6faf4}

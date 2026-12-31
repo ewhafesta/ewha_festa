@@ -35,7 +35,12 @@ async function comments(post,parent,box,index=0,append=false){
  }catch(e){if(!append)box.replaceChildren(node('p',error(e),'live-muted'));else msg(error(e))}
 }
 function card(r){
- const c=node('article',null,'live-card');c.append(node('span',r.live_status+' · '+r.place,'live-tag'),node('h3',r.title),node('p',r.description,'board-body'),node('p',r.nickname+' · '+fmt(r.created_at),'live-meta'));
+ const entry=node('div',null,'live-entry'),heading=node('button',r.title,'live-entry-title'),dialog=node('dialog',null,'live-detail');
+ heading.type='button';
+ const c=node('article',null,'live-card');c.append(node('span',r.live_status+' · '+r.place,'live-tag'),node('p',r.description,'board-body'),node('p',r.nickname+' · '+fmt(r.created_at),'live-meta'));
+ const head=node('div',null,'live-detail-head'),close=btn('목록으로',()=>dialog.close());
+ head.append(node('h2',r.title),close);dialog.append(head,c);entry.append(heading,dialog);
+ heading.onclick=()=>dialog.showModal();dialog.addEventListener('click',e=>{if(e.target===dialog)dialog.close()});
  if(r.photos?.length){const ph=node('div',null,'board-photos');r.photos.forEach(src=>{const im=node('img');im.src=src;im.alt='현장 사진';im.loading='lazy';ph.append(im)});c.append(ph)}
  const stateLabel=node('label','현장 상태 변경 '),stateSelect=node('select');
  ['시작전','진행중','완료'].forEach(v=>{const o=node('option',v);o.value=v;stateSelect.append(o)});
@@ -48,7 +53,7 @@ function card(r){
  stateLabel.append(stateSelect);c.append(stateLabel);
  const actions=node('div',null,'live-actions'),like=btn((r.liked?'♥':'♡')+' '+r.likes,async()=>{like.disabled=true;try{await rpc('festa_live_like',{p_id:r.id,p_token:token,p_like:!r.liked});r.liked=!r.liked;r.likes+=r.liked?1:-1;like.textContent=(r.liked?'♥':'♡')+' '+r.likes;like.setAttribute('aria-pressed',String(r.liked))}catch(e){msg(error(e))}finally{like.disabled=false}});like.setAttribute('aria-pressed',String(r.liked));
  const details=node('details'),summary=node('summary','댓글 '+r.comments+'개'),list=node('div'),form=commentForm(r.id,null,async()=>{await comments(r.id,null,list);r.comments++;summary.textContent='댓글 '+r.comments+'개'});details.append(summary,list,form);let loaded=false;details.addEventListener('toggle',()=>{if(details.open&&!loaded){loaded=true;comments(r.id,null,list)}});
- actions.append(like,btn('신고',async()=>{if(confirm('이 글을 신고할까요?'))try{await rpc('festa_community_report',{p_id:r.id});msg('신고를 전달했어요.')}catch(e){msg(error(e))}}));c.append(actions,details);return c
+ actions.append(like,btn('신고',async()=>{if(confirm('이 글을 신고할까요?'))try{await rpc('festa_community_report',{p_id:r.id});msg('신고를 전달했어요.')}catch(e){msg(error(e))}}));c.append(actions,details);return entry
 }
 async function load(){
  const v=++version;try{
