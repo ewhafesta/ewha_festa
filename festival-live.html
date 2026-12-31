@@ -1,6 +1,6 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>지금 축제는? | EWHA FESTA</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="./festival-live.css?v=5"></head>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><title>지금 축제는? | EWHA FESTA</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="./festival-live.css?v=5"><style>html,body{touch-action:manipulation}@media(max-width:760px){input:not([type=checkbox]):not([type=radio]),textarea,select,[contenteditable=true]{font-size:max(16px,1em)}}</style></head>
 <body><header class="live-header"><a class="live-brand" href="./"><img src="./festa-icon-180.png" alt=""> EWHA FESTA</a><a href="./">홈으로 ↗</a></header>
 <main class="live-main">
 <div class="live-hero"><p class="live-eyebrow">EWHA FESTA · ON SITE</p><h1>지금 축제는?</h1><p>교내 현장 소식을 확인하고 나눠요.</p></div>
@@ -15,7 +15,7 @@
 </form>
 <div id="liveList" class="live-grid" aria-live="polite"></div><nav id="livePager" class="community-pager" aria-label="현장 글 페이지"></nav>
 <details class="mine-panel"><summary>축제준비위원회 공식 안내</summary><div id="officialList" class="live-grid"></div></details></section>
-<dialog id="boardDialog"><div class="dialog-head"><h2>익명 현장 글쓰기</h2><button id="closeBoard" class="live-secondary" type="button">닫기</button></div>
+<dialog id="boardDialog"><div class="dialog-head"><h2>익명 현장 글쓰기</h2><div class="live-detail-head"><button class="live-primary" type="submit" form="boardForm">저장</button><button id="closeBoard" aria-label="글쓰기 닫기" class="live-secondary" type="button">×</button></div></div>
 <form id="boardForm" class="live-form">
 <label>장소 선택 <select id="writePlace" required></select></label>
 <label>상태 <select id="writeState"><option>시작전</option><option selected>진행중</option><option>완료</option></select></label>
@@ -24,8 +24,8 @@
 <label>내용 <textarea id="writeBody" maxlength="1000" rows="5" required></textarea></label>
 <label>사진 첨부 · 선택, 최대 2장 <input id="writePhotos" type="file" accept="image/*" multiple></label>
 <label class="consent"><input id="boardRights" type="checkbox" required> 글과 사진을 공개할 권리가 있습니다. 타인의 저작권·초상권·개인정보를 침해하지 않으며, 식별 가능한 사람의 공개 동의를 받았습니다. 즉시 공개되고 신고·삭제될 수 있음에 동의합니다.</label>
-<p id="boardFormStatus" role="status"></p><button class="live-primary" type="submit">즉시 게시하기</button>
+<p id="boardFormStatus" role="status"></p><button class="live-primary" type="submit" hidden>즉시 게시하기</button>
 </form></dialog>
 <p id="pageStatus" class="live-status" role="status" aria-live="polite"></p>
 </main><footer class="live-footer">EWHA FESTA · <a href="./">홈페이지로 돌아가기</a></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="./festival-live.js?v=8"></script><script src="./festival-board.js?v=3"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="./festival-live.js?v=8"></script><script src="./festival-board.js?v=4"></script></body></html>

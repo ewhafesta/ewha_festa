@@ -76,12 +76,12 @@ async function image(file){
  }finally{URL.revokeObjectURL(url)}
 }
 $('boardForm').onsubmit=async e=>{
- e.preventDefault();const b=e.currentTarget.querySelector('[type=submit]');b.disabled=true;try{
+ e.preventDefault();const b=e.currentTarget.querySelector('[type=submit]'),top=document.querySelector('[form=boardForm]');b.disabled=true;top.disabled=true;try{
  const files=[...$('writePhotos').files];if(files.length>2)throw Error('사진은 최대 2장까지 첨부할 수 있어요.');
  const photos=await Promise.all(files.map(image));
  await rpc('festa_live_create',{p_title:$('writeTitle').value.trim(),p_nickname:$('writeNickname').value.trim(),p_description:$('writeBody').value.trim(),p_place:$('writePlace').value,p_status:$('writeState').value,p_photos:photos,p_consent:$('boardRights').checked});
  $('boardDialog').close();page=0;filters={place:'',status:'',search:''};$('boardFilters').reset();msg('현장 글을 공개했어요.');await load();
- }catch(ex){$('boardFormStatus').textContent=error(ex)}finally{b.disabled=false}
+ }catch(ex){$('boardFormStatus').textContent=error(ex)}finally{b.disabled=false;top.disabled=false}
 };
 load();
 })();
