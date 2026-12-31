@@ -16,8 +16,8 @@
 <div id="liveList" class="live-grid" aria-live="polite"></div><nav id="livePager" class="community-pager" aria-label="현장 글 페이지"></nav>
 <details class="mine-panel"><summary>축제준비위원회 공식 안내</summary><div id="officialList" class="live-grid"></div></details></section>
 <section id="lounge" class="live-section"><div class="live-heading"><div><p class="live-eyebrow">BUDDY LOUNGE</p><h2>벗 만남 라운지</h2></div><button type="button" id="openCreate" class="live-primary">＋ 모집하기</button></div>
-<p class="live-muted">이화 메일을 인증하고 함께 축제를 즐길 벗을 찾아요. 등록 즉시 공개돼요.</p>
-<div class="live-safety">교내 공개 장소에서 만나요. 전화번호, 실명, SNS 아이디는 적지 마세요. 이화 메일 인증은 현재 재학 여부를 보증하지 않아요.</div>
+<p class="live-muted">메일 인증 없이 함께 축제를 즐길 벗을 찾아요. 등록 즉시 공개돼요.</p>
+<div class="live-safety">교내 공개 장소에서 만나요. 전화번호, 실명, SNS 아이디는 적지 마세요.</div>
 <div class="live-heading"><h3>최신 모집</h3><button id="refreshLounge" class="live-secondary" type="button">↻ 새로고침</button></div>
 <div id="loungeList" class="live-grid" aria-live="polite"></div><nav id="loungePager" class="community-pager" aria-label="모집 페이지"></nav>
 <details class="mine-panel"><summary>내가 만든·참여한 모임</summary><div id="mineList" class="live-grid"></div><button id="moreMine" class="live-secondary" type="button" hidden>더 보기</button></details>
@@ -34,10 +34,8 @@
 <p id="boardFormStatus" role="status"></p><button class="live-primary" type="submit">즉시 게시하기</button>
 </form></dialog>
 <dialog id="createDialog"><div class="dialog-head"><h2 id="dialogTitle">글쓰기</h2><button type="button" id="closeCreate" class="live-secondary">닫기</button></div>
-<section id="verifySection" hidden><h3>이화 메일 인증</h3><p class="live-muted">이화 메일로 받은 6자리 번호를 입력해 주세요.</p>
-<form id="emailForm" class="live-form"><label>이화 메일 <input id="studentEmail" type="email" autocomplete="email" required placeholder="아이디@ewha.ac.kr 또는 @ewhain.net"></label><button class="live-secondary" type="submit">인증번호 보내기</button></form>
-<form id="codeForm" class="live-form" hidden><label>6자리 인증번호 <input id="otp" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required></label><button class="live-primary" type="submit">인증하기</button></form></section>
 <form id="createForm" class="live-form" hidden>
+<p class="live-muted">작성·참여 내역은 이 브라우저에 저장돼요. 브라우저 데이터를 지우면 내역을 관리할 수 없어요.</p>
 <fieldset id="activityField"><legend>함께할 활동 · 여러 개 선택</legend><div id="activityChecks" class="community-checks"></div></fieldset>
 <label>제목 <input id="postTitle" maxlength="30" required placeholder="짧은 제목"></label>
 <label>간단한 설명 · 최대 1,000자 <textarea id="description" maxlength="1000" rows="4" required placeholder="함께할 내용이나 현장 상황을 적어 주세요."></textarea></label>
@@ -53,4 +51,4 @@
 <p id="createStatus" role="status"></p></dialog>
 <p id="pageStatus" class="live-status" role="status" aria-live="polite"></p>
 </main><footer class="live-footer">EWHA FESTA · <a href="./">홈페이지로 돌아가기</a></footer>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="./festival-live.js?v=5"></script><script src="./festival-board.js?v=2"></script></body></html>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js"></script><script src="./festival-live.js?v=6"></script><script src="./festival-board.js?v=2"></script></body></html>
